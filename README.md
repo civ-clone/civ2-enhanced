@@ -40,7 +40,7 @@ the original reviews its relations only with the human.
 
 ## Fixed research costs
 
-`civ2-enhanced:fixed-research-costs` (`FIXED_RESEARCH_COSTS`), off to start with: `civ2-enhanced:research/cost/by-tier`
+`civ2-enhanced:fixed-research-costs` (`FIXED_RESEARCH_COSTS`), on to start with: `civ2-enhanced:research/cost/by-tier`
 costs each advance a fixed weight by its tier times Civilization II's ratio, however many advances its player knows
 (civ-clone/web-renderer#1072), so a beeline that skips the dead ends costs what learning steadily does. The tiers
 (`ResearchTiers.ts`) band the 88 advances that can be learnt once by how many advances each needs in its whole tree
@@ -56,7 +56,7 @@ tier, and cost what they do by `civ2-science`'s rule. Supersedes `civ2-science:r
 
 ## Ages
 
-`civ2-enhanced:ages` (`AGES`), off to start with: each civilization moves through Civilization II's four epochs as
+`civ2-enhanced:ages` (`AGES`), on to start with: each civilization moves through Civilization II's four epochs as
 ages as it learns (civ-clone/web-renderer#1076), with `@civ-clone/base-science-age`, as `civ1-enhanced`'s eight do
 by tier. An advance's epoch is RULES.TXT's @CIVILIZE column (`civ2-science`'s `data/advances`), which the original uses
 only to choose the advance's picture: Ancient (25 advances), Renaissance (17, and Plumbing, which no one can learn),
@@ -77,7 +77,7 @@ both.
 
 ## Research cost by age
 
-`civ2-enhanced:research-cost-by-age` (`RESEARCH_COST_BY_AGE`), off to start with:
+`civ2-enhanced:research-cost-by-age` (`RESEARCH_COST_BY_AGE`), on to start with:
 `civ2-enhanced:research/rate-multiplier/by-age` multiplies the research cost by the player's own age's multiplier
 (civ-clone/web-renderer#1077), with either research cost: 0.5 in the Ancient, 0.66 in the Renaissance, 0.88 in the
 Industrial and 1.17 in the Modern (`AgeResearchRates`), to the nearest whole bulb, then stopping at 32000 as

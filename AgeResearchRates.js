@@ -10,7 +10,7 @@ exports.ageRateMultipliers = void 0;
  * each at its player's age before it, costs 0.998 times what it does today, and 0.996 with the fixed research costs.
  * Over the computer players' own choices it costs about 1.04 times. The Modern epoch carries about three fifths of the
  * cost, as a civilization enters it only around its fiftieth advance, so a slide as steep as Civilization's (to 3)
- * can't keep that total: learning every advance would cost about 2.3 times as much. For play-testing.
+ * can't keep that total: learning every advance would cost about 2.3 times as much.
  */
 exports.ageRateMultipliers = [0.5, 0.66, 0.88, 1.17];
 exports.default = exports.ageRateMultipliers;
