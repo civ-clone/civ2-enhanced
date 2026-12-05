@@ -118,8 +118,14 @@ const setUp = ({
 };
 
 describe('ages (civ-clone/web-renderer#1076, for Civilization II)', (): void => {
-  it('should be off to start with: no age, and nothing told', (): void => {
-    const { game, heard, age } = setUp({ on: null, known: [Philosophy] });
+  it('should be on to start with', (): void => {
+    const { game } = setUp({ on: null });
+
+    expect(game.ruleSets.state(AGES)).to.equal('on');
+  });
+
+  it('should leave a player with no age, and nothing told, with the set off', (): void => {
+    const { game, heard, age } = setUp({ on: false, known: [Philosophy] });
 
     expect(game.ruleSets.state(AGES)).to.equal('off');
     expect(age()).to.equal(null);

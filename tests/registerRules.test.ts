@@ -75,13 +75,13 @@ describe('registerRules', (): void => {
     });
   });
 
-  it('starts with every fix on and the fixed research costs, the ages and the cost by age off, and gives back the original rules when switched off', (): void => {
+  it('starts with every fix on, the fixed research costs, the ages and the cost by age among them, and gives back the original rules when switched off', (): void => {
     const game = loadGame();
 
     expect(game.ruleSets.state(ENHANCED)).equal('mixed');
-    expect(game.ruleSets.state(FIXED_RESEARCH_COSTS)).equal('off');
-    expect(game.ruleSets.state(AGES)).equal('off');
-    expect(game.ruleSets.state(RESEARCH_COST_BY_AGE)).equal('off');
+    expect(game.ruleSets.state(FIXED_RESEARCH_COSTS)).equal('on');
+    expect(game.ruleSets.state(AGES)).equal('on');
+    expect(game.ruleSets.state(RESEARCH_COST_BY_AGE)).equal('on');
     replacements.forEach(([, civ2Rule, rule]) => {
       expect(enabled(game, civ2Rule), civ2Rule).false;
       expect(enabled(game, rule), rule).true;
