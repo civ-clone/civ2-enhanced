@@ -76,13 +76,12 @@ export const register = (game: Game): void => {
       // civ-clone/web-renderer#1072
       new RuleSet(
         FIXED_RESEARCH_COSTS,
-        { enabled: false, supersedes: [CIV2_COST_RULE] },
+        { supersedes: [CIV2_COST_RULE] },
         TIERED_COST_RULE
       ),
       // civ-clone/web-renderer#1076: rules added to Civilization II's, so nothing to supersede.
       new RuleSet(
         AGES,
-        { enabled: false },
         AGE_BY_EPOCH_RULE,
         AGES_JOINED_RULE,
         AGES_SETTLED_RULE,
@@ -90,11 +89,7 @@ export const register = (game: Game): void => {
         AGE_REACHED_RULE
       ),
       // civ-clone/web-renderer#1077: a multiplier Civilization II's cost asks for and has none of its own.
-      new RuleSet(
-        RESEARCH_COST_BY_AGE,
-        { enabled: false },
-        RATE_MULTIPLIER_BY_AGE_RULE
-      ),
+      new RuleSet(RESEARCH_COST_BY_AGE, RATE_MULTIPLIER_BY_AGE_RULE),
       new RuleSet(
         BARBARIAN_UPRISINGS,
         { enabled: false, supersedes: [CIV2_LAND_UPRISING_RULE] },

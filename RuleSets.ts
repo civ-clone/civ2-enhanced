@@ -29,15 +29,15 @@ export const TREATY_BREAKING = 'civ2-enhanced:treaty-breaking';
 /**
  * Each advance costs a fixed weight by its tier (`ResearchTiers`) times Civilization II's ratio, however many advances
  * its player knows, so a beeline costs what learning steadily does (civ-clone/web-renderer#1072). Takes the place of
- * `civ2-science`'s cost while it is on. Off to start with.
+ * `civ2-science`'s cost while it is on. On to start with (Dom, 2026-12-05).
  */
 export const FIXED_RESEARCH_COSTS = 'civ2-enhanced:fixed-research-costs';
 
 /**
  * Each civilization moves through Civilization II's four epochs as ages as it learns (`Ages`): it enters an age with
  * the first advance it gains of that epoch, and is told so (civ-clone/web-renderer#1076). The original uses an
- * advance's epoch only to choose its picture. Rules added to Civilization II's, so nothing to supersede. Off to start
- * with.
+ * advance's epoch only to choose its picture. Rules added to Civilization II's, so nothing to supersede. On to start
+ * with (Dom, 2026-12-05).
  */
 export const AGES = 'civ2-enhanced:ages';
 
@@ -45,7 +45,7 @@ export const AGES = 'civ2-enhanced:ages';
  * The research cost follows the player's age, from half in the Ancient to 1.17 times in the Modern, learning every
  * advance costing about what it does today (`AgeResearchRates`, civ-clone/web-renderer#1077). With either research
  * cost. Civilization II has no factor of its own to replace, so it adds a `civ2-science` `RateMultiplier` rule and
- * supersedes nothing. Off to start with.
+ * supersedes nothing. On to start with (Dom, 2026-12-05).
  */
 export const RESEARCH_COST_BY_AGE = 'civ2-enhanced:research-cost-by-age';
 

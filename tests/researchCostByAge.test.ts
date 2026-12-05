@@ -42,10 +42,12 @@ import { tieredAdvances } from '../lib/advanceTiers';
 const { King, Chieftain } = Difficulties;
 
 // A game with civ2-diplomacy, this package and civ2-science, in the plugin loader's order (by name), and a person (or a
-//  computer player) at `Level` knowing `known`, the sets switched as given (`null` leaves a set as it starts).
+//  computer player) at `Level` knowing `known`, the sets switched as given (`null` leaves a set as it starts). The fixed
+//  research costs, which are on to start with, are switched off unless `fixed` says otherwise, so Civilization II's cost
+//  is the one the age multiplies.
 const setUp = ({
   byAge = true as boolean | null,
-  fixed = null as boolean | null,
+  fixed = false as boolean | null,
   ages = null as boolean | null,
   human = true,
   Level = King as typeof King,
@@ -137,11 +139,20 @@ const totalRatio = (
 };
 
 describe('research cost by age (civ-clone/web-renderer#1077, for Civilization II)', (): void => {
-  it('should be off to start with, supersede nothing, and add no multiplier', (): void => {
+  it('should be on to start with, supersede nothing, and add a multiplier', (): void => {
     const { game, playerResearch } = setUp({ byAge: null });
 
-    expect(game.ruleSets.state(RESEARCH_COST_BY_AGE)).to.equal('off');
+    expect(game.ruleSets.state(RESEARCH_COST_BY_AGE)).to.equal('on');
     expect(game.ruleSets.get(RESEARCH_COST_BY_AGE)!.supersedes()).to.eql([]);
+    expect(game.rules.process(RateMultiplier, playerResearch)).to.have.length(
+      1
+    );
+  });
+
+  it('should add no multiplier with the set off', (): void => {
+    const { game, playerResearch } = setUp({ byAge: false });
+
+    expect(game.ruleSets.state(RESEARCH_COST_BY_AGE)).to.equal('off');
     expect(game.rules.process(RateMultiplier, playerResearch)).to.eql([]);
   });
 
@@ -181,8 +192,8 @@ describe('research cost by age (civ-clone/web-renderer#1077, for Civilization II
       .filter((AdvanceType) => AdvanceType !== FutureTechnology);
     let checked = 0;
 
-    [false, null].forEach((byAge) =>
-      [null, true].forEach((ages) =>
+    [false].forEach((byAge) =>
+      [false, true].forEach((ages) =>
         [true, false].forEach((human) =>
           Object.values(Difficulties).forEach((Level) => {
             const { cost, rules, inputs, playerResearch } = setUp({
@@ -209,9 +220,7 @@ describe('research cost by age (civ-clone/web-renderer#1077, for Civilization II
       )
     );
 
-    expect(checked).to.equal(
-      2 * 2 * 2 * Object.values(Difficulties).length * 23
-    );
+    expect(checked).to.equal(2 * 2 * Object.values(Difficulties).length * 23);
   });
 
   it('should leave the fixed research costs as they are with the set off', (): void => {
@@ -261,7 +270,7 @@ describe('research cost by age (civ-clone/web-renderer#1077, for Civilization II
   });
 
   it('should multiply Future Technology too, by either cost', (): void => {
-    [null, true].forEach((fixed) => {
+    [false, true].forEach((fixed) => {
       const off = setUp({
           byAge: false,
           fixed,

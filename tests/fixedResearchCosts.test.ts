@@ -13,7 +13,7 @@ import {
 import Advance from '@civ-clone/core-science/Advance';
 import Client from '@civ-clone/core-client/Client';
 import Cost from '@civ-clone/core-science/Rules/Cost';
-import { FIXED_RESEARCH_COSTS } from '../RuleSets';
+import { AGES, FIXED_RESEARCH_COSTS, RESEARCH_COST_BY_AGE } from '../RuleSets';
 import { Game } from '@civ-clone/core-game/Game';
 import { King } from '@civ-clone/civ2-difficulty/Difficulties';
 import Player from '@civ-clone/core-player/Player';
@@ -29,9 +29,11 @@ import { advances as rows } from '@civ-clone/civ2-science/data/advances';
 import { tieredAdvances } from '../lib/advanceTiers';
 
 // A game with civ2-diplomacy, this package and civ2-science, in the plugin loader's order (by name), and a person at
-//  King knowing `known`, the set switched as given.
+//  King knowing `known`, the set switched as given. The ages and the cost by age, which are on to start with and
+//  multiply this cost, are switched off unless `alone` is false, as these tests are about the fixed costs alone.
 const setUp = ({
   on = true as boolean | null,
+  alone = true,
   known = [] as (typeof Advance)[],
 } = {}) => {
   const game = new Game();
@@ -46,6 +48,11 @@ const setUp = ({
 
   if (on !== null) {
     game.ruleSets.set(FIXED_RESEARCH_COSTS, on);
+  }
+
+  if (alone) {
+    game.ruleSets.set(AGES, false);
+    game.ruleSets.set(RESEARCH_COST_BY_AGE, false);
   }
 
   game.difficulty.set(King);
@@ -68,8 +75,15 @@ const setUp = ({
 };
 
 describe('fixed research costs (civ-clone/web-renderer#1072)', (): void => {
-  it("should be off to start with, leaving civ2-science's cost", (): void => {
-    const { game, cost } = setUp({ on: null, known: [Alphabet] });
+  it("should be on to start with, taking the place of civ2-science's cost", (): void => {
+    const { game, cost } = setUp({ on: null, alone: false, known: [Alphabet] });
+
+    expect(game.ruleSets.state(FIXED_RESEARCH_COSTS)).to.equal('on');
+    expect(cost(Writing).rules).to.eql([TIERED_COST]);
+  });
+
+  it("should leave civ2-science's cost with the set off", (): void => {
+    const { game, cost } = setUp({ on: false, known: [Alphabet] });
 
     expect(game.ruleSets.state(FIXED_RESEARCH_COSTS)).to.equal('off');
     // 12, extra 9 × 2 / 20 = 0, × 67 / 89 = 9, the floor 11 − 2 = 9; × 2.

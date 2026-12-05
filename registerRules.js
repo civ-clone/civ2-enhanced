@@ -24,11 +24,11 @@ const register = (game) => {
     //  game, as a game may add to its sets.
     game.ruleSets.register(new RuleSet_1.default(RuleSets_1.ENHANCED, new RuleSet_1.default(RuleSets_1.ATTITUDE_DRIFT, { supersedes: [RuleIds_6.ATTITUDE_DRIFT_RULE] }, RuleIds_1.ATTITUDE_DRIFT_RULE), new RuleSet_1.default(RuleSets_1.BORDER_INTRUDERS, { supersedes: [RuleIds_6.BORDER_INTRUDERS_RULE] }, RuleIds_1.BORDER_INTRUDERS_RULE), new RuleSet_1.default(RuleSets_1.TREATY_BREAKING, { supersedes: [RuleIds_6.TREATY_BREAKING_RULE] }, RuleIds_1.TREATY_BREAKING_RULE), 
     // civ-clone/web-renderer#1072
-    new RuleSet_1.default(RuleSets_1.FIXED_RESEARCH_COSTS, { enabled: false, supersedes: [RuleIds_5.COST_RULE] }, RuleIds_1.TIERED_COST_RULE), 
+    new RuleSet_1.default(RuleSets_1.FIXED_RESEARCH_COSTS, { supersedes: [RuleIds_5.COST_RULE] }, RuleIds_1.TIERED_COST_RULE), 
     // civ-clone/web-renderer#1076: rules added to Civilization II's, so nothing to supersede.
-    new RuleSet_1.default(RuleSets_1.AGES, { enabled: false }, RuleIds_1.AGE_BY_EPOCH_RULE, RuleIds_1.AGES_JOINED_RULE, RuleIds_1.AGES_SETTLED_RULE, RuleIds_1.REACH_AGE_RULE, RuleIds_1.AGE_REACHED_RULE), 
+    new RuleSet_1.default(RuleSets_1.AGES, RuleIds_1.AGE_BY_EPOCH_RULE, RuleIds_1.AGES_JOINED_RULE, RuleIds_1.AGES_SETTLED_RULE, RuleIds_1.REACH_AGE_RULE, RuleIds_1.AGE_REACHED_RULE), 
     // civ-clone/web-renderer#1077: a multiplier Civilization II's cost asks for and has none of its own.
-    new RuleSet_1.default(RuleSets_1.RESEARCH_COST_BY_AGE, { enabled: false }, RuleIds_1.RATE_MULTIPLIER_BY_AGE_RULE), new RuleSet_1.default(RuleSets_1.BARBARIAN_UPRISINGS, { enabled: false, supersedes: [RuleIds_2.LAND_UPRISING_RULE] }, RuleIds_1.UPRISING_RULE), new RuleSet_1.default(RuleSets_1.BARBARIAN_CITIES, { enabled: false, supersedes: [RuleIds_2.CITY_BUILD_RULE] }, RuleIds_1.BARBARIAN_CITY_BUILD_RULE), new RuleSet_1.default(RuleSets_1.POLLUTION_SCORE, { enabled: false, supersedes: [RuleIds_3.default.pollution] }, RuleIds_1.POLLUTION_SCORE_RULE), new RuleSet_1.default(RuleSets_1.COMPUTER_LAUNCH_WAIT, {
+    new RuleSet_1.default(RuleSets_1.RESEARCH_COST_BY_AGE, RuleIds_1.RATE_MULTIPLIER_BY_AGE_RULE), new RuleSet_1.default(RuleSets_1.BARBARIAN_UPRISINGS, { enabled: false, supersedes: [RuleIds_2.LAND_UPRISING_RULE] }, RuleIds_1.UPRISING_RULE), new RuleSet_1.default(RuleSets_1.BARBARIAN_CITIES, { enabled: false, supersedes: [RuleIds_2.CITY_BUILD_RULE] }, RuleIds_1.BARBARIAN_CITY_BUILD_RULE), new RuleSet_1.default(RuleSets_1.POLLUTION_SCORE, { enabled: false, supersedes: [RuleIds_3.default.pollution] }, RuleIds_1.POLLUTION_SCORE_RULE), new RuleSet_1.default(RuleSets_1.COMPUTER_LAUNCH_WAIT, {
         enabled: false,
         supersedes: [RuleIds_4.default.computerLaunch],
     }, RuleIds_1.COMPUTER_LAUNCH_WAIT_RULE)));
