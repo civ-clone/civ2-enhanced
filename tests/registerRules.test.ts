@@ -7,15 +7,23 @@ import {
   COMPUTER_LAUNCH_WAIT,
   ENHANCED,
   FIXED_RESEARCH_COSTS,
+  NEW_CITIES_BUILD_NOTHING,
   POLLUTION_SCORE,
   RESEARCH_COST_BY_AGE,
   TREATY_BREAKING,
+  UNITS_DONT_REPEAT,
 } from '../RuleSets';
 import {
   ATTITUDE_DRIFT_RULE,
   BORDER_INTRUDERS_RULE,
+  NO_FIRST_BUILD_RULE,
+  NO_REPEAT_RULE,
   TREATY_BREAKING_RULE,
 } from '../RuleIds';
+import {
+  FIRST_BUILD_DEFENDER_RULE as CIV2_FIRST_BUILD_DEFENDER,
+  REPEAT_UNIT_RULE as CIV2_REPEAT_UNIT,
+} from '@civ-clone/civ2-unit/RuleIds';
 import {
   ATTITUDE_DRIFT_RULE as CIV2_ATTITUDE_DRIFT,
   BORDER_INTRUDERS_RULE as CIV2_BORDER_INTRUDERS,
@@ -31,6 +39,7 @@ import { expect } from 'chai';
 import makeContact from '@civ-clone/base-diplomacy-interaction-contact/makeContact';
 import register from '../registerRules';
 import { register as registerDiplomacy } from '@civ-clone/civ2-diplomacy/registerRules';
+import { register as registerUnits } from '@civ-clone/civ2-unit/registerRules';
 
 // The Civ2 rules this package's sets change, and the rules they change them with: all on to start with.
 const replacements: [string, string, string][] = [
@@ -53,7 +62,7 @@ const enabled = (game: Game, id: string): boolean =>
   game.rules.getById(id)!.enabled();
 
 describe('registerRules', (): void => {
-  it('holds its sets under one parent: three superseding a civ2-diplomacy rule, the fixed research costs, the ages, the cost by age, the two barbarian fixes, the pollution score and the computer launch wait', (): void => {
+  it('holds its sets under one parent: three superseding a civ2-diplomacy rule, the fixed research costs, the ages, the cost by age, the two barbarian fixes, the pollution score, the computer launch wait, and the two build sets', (): void => {
     const game = loadGame();
 
     expect(ENHANCED).equal('civ2-enhanced');
@@ -68,6 +77,20 @@ describe('registerRules', (): void => {
       BARBARIAN_CITIES,
       POLLUTION_SCORE,
       COMPUTER_LAUNCH_WAIT,
+      NEW_CITIES_BUILD_NOTHING,
+      UNITS_DONT_REPEAT,
+    ]);
+    expect(game.ruleSets.get(NEW_CITIES_BUILD_NOTHING)!.supersedes()).eql([
+      CIV2_FIRST_BUILD_DEFENDER,
+    ]);
+    expect(game.ruleSets.get(NEW_CITIES_BUILD_NOTHING)!.memberIds()).eql([
+      NO_FIRST_BUILD_RULE,
+    ]);
+    expect(game.ruleSets.get(UNITS_DONT_REPEAT)!.supersedes()).eql([
+      CIV2_REPEAT_UNIT,
+    ]);
+    expect(game.ruleSets.get(UNITS_DONT_REPEAT)!.memberIds()).eql([
+      NO_REPEAT_RULE,
     ]);
     replacements.forEach(([set, civ2Rule, rule]) => {
       expect(game.ruleSets.get(set)!.supersedes(), set).eql([civ2Rule]);
@@ -82,6 +105,11 @@ describe('registerRules', (): void => {
     expect(game.ruleSets.state(FIXED_RESEARCH_COSTS)).equal('on');
     expect(game.ruleSets.state(AGES)).equal('on');
     expect(game.ruleSets.state(RESEARCH_COST_BY_AGE)).equal('on');
+    // A new city builds a defender to start with, and a city asks after each unit, as Civilization's do (#1828).
+    expect(game.ruleSets.state(NEW_CITIES_BUILD_NOTHING)).equal('off');
+    expect(game.ruleSets.state(UNITS_DONT_REPEAT)).equal('on');
+    expect(enabled(game, NO_FIRST_BUILD_RULE)).false;
+    expect(enabled(game, NO_REPEAT_RULE)).true;
     replacements.forEach(([, civ2Rule, rule]) => {
       expect(enabled(game, civ2Rule), civ2Rule).false;
       expect(enabled(game, rule), rule).true;
@@ -94,6 +122,26 @@ describe('registerRules', (): void => {
       expect(enabled(game, civ2Rule), civ2Rule).true;
       expect(enabled(game, rule), rule).false;
     });
+  });
+
+  it("switches civ2-unit's build rules, loaded after it as a game loads them: its first build on and its repeat off, to start with, and the other way round once the sets are", (): void => {
+    const game = loadGame();
+
+    registerUnits(game);
+
+    const states = () => [
+      enabled(game, CIV2_FIRST_BUILD_DEFENDER),
+      enabled(game, NO_FIRST_BUILD_RULE),
+      enabled(game, CIV2_REPEAT_UNIT),
+      enabled(game, NO_REPEAT_RULE),
+    ];
+
+    expect(states()).eql([true, false, false, true]);
+
+    game.ruleSets.set(NEW_CITIES_BUILD_NOTHING, true);
+    game.ruleSets.set(UNITS_DONT_REPEAT, false);
+
+    expect(states()).eql([false, true, true, false]);
   });
 
   it("drifts a computer player's attitude from 0 rather than pinning it at 100", (): void => {

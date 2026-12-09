@@ -46,3 +46,9 @@ export const POLLUTION_SCORE_RULE = 'civ2-enhanced:player/score/pollution';
 /** A computer player's launch, waiting above King for another computer player's ship that would arrive first. */
 export const COMPUTER_LAUNCH_WAIT_RULE =
   'civ2-enhanced:spaceship/computer/launch';
+
+/** A new city starts on nothing. */
+export const NO_FIRST_BUILD_RULE = 'civ2-enhanced:city/created/no-first-build';
+
+/** A finished unit isn't built again. */
+export const NO_REPEAT_RULE = 'civ2-enhanced:city/building-complete/no-repeat';
