@@ -39,6 +39,7 @@ import { expect } from 'chai';
 import makeContact from '@civ-clone/base-diplomacy-interaction-contact/makeContact';
 import register from '../registerRules';
 import { register as registerDiplomacy } from '@civ-clone/civ2-diplomacy/registerRules';
+import { register as registerUnits } from '@civ-clone/civ2-unit/registerRules';
 
 // The Civ2 rules this package's sets change, and the rules they change them with: all on to start with.
 const replacements: [string, string, string][] = [
@@ -121,6 +122,26 @@ describe('registerRules', (): void => {
       expect(enabled(game, civ2Rule), civ2Rule).true;
       expect(enabled(game, rule), rule).false;
     });
+  });
+
+  it("switches civ2-unit's build rules, loaded after it as a game loads them: its first build on and its repeat off, to start with, and the other way round once the sets are", (): void => {
+    const game = loadGame();
+
+    registerUnits(game);
+
+    const states = () => [
+      enabled(game, CIV2_FIRST_BUILD_DEFENDER),
+      enabled(game, NO_FIRST_BUILD_RULE),
+      enabled(game, CIV2_REPEAT_UNIT),
+      enabled(game, NO_REPEAT_RULE),
+    ];
+
+    expect(states()).eql([true, false, false, true]);
+
+    game.ruleSets.set(NEW_CITIES_BUILD_NOTHING, true);
+    game.ruleSets.set(UNITS_DONT_REPEAT, false);
+
+    expect(states()).eql([false, true, true, false]);
   });
 
   it("drifts a computer player's attitude from 0 rather than pinning it at 100", (): void => {
