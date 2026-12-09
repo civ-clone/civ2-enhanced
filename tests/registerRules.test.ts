@@ -12,6 +12,7 @@ import {
   RESEARCH_COST_BY_AGE,
   TREATY_BREAKING,
   UNITS_DONT_REPEAT,
+  WAR_MENU_MET,
 } from '../RuleSets';
 import {
   ATTITUDE_DRIFT_RULE,
@@ -19,6 +20,7 @@ import {
   NO_FIRST_BUILD_RULE,
   NO_REPEAT_RULE,
   TREATY_BREAKING_RULE,
+  WAR_MENU_MET_RULE,
 } from '../RuleIds';
 import {
   FIRST_BUILD_DEFENDER_RULE as CIV2_FIRST_BUILD_DEFENDER,
@@ -27,6 +29,7 @@ import {
 import {
   ATTITUDE_DRIFT_RULE as CIV2_ATTITUDE_DRIFT,
   BORDER_INTRUDERS_RULE as CIV2_BORDER_INTRUDERS,
+  JOIN_WAR_AVAILABLE_RULE as CIV2_JOIN_WAR_AVAILABLE,
   TREATY_BREAKING_RULE as CIV2_TREATY_BREAKING,
 } from '@civ-clone/civ2-diplomacy/RuleIds';
 import AIClient from '@civ-clone/core-ai-client/AIClient';
@@ -34,6 +37,9 @@ import Client from '@civ-clone/core-client/Client';
 import { Game } from '@civ-clone/core-game/Game';
 import Player from '@civ-clone/core-player/Player';
 import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
+import JoinWar from '@civ-clone/library-diplomacy/Proposals/JoinWar';
+import Negotiation from '@civ-clone/core-diplomacy/Negotiation';
+import ProposalAvailable from '@civ-clone/base-diplomacy/Rules/ProposalAvailable';
 import { attitude } from '@civ-clone/civ2-diplomacy/lib/relations';
 import { expect } from 'chai';
 import makeContact from '@civ-clone/base-diplomacy-interaction-contact/makeContact';
@@ -46,6 +52,7 @@ const replacements: [string, string, string][] = [
   [ATTITUDE_DRIFT, CIV2_ATTITUDE_DRIFT, ATTITUDE_DRIFT_RULE],
   [BORDER_INTRUDERS, CIV2_BORDER_INTRUDERS, BORDER_INTRUDERS_RULE],
   [TREATY_BREAKING, CIV2_TREATY_BREAKING, TREATY_BREAKING_RULE],
+  [WAR_MENU_MET, CIV2_JOIN_WAR_AVAILABLE, WAR_MENU_MET_RULE],
 ];
 
 const loadGame = (): Game => {
@@ -62,7 +69,7 @@ const enabled = (game: Game, id: string): boolean =>
   game.rules.getById(id)!.enabled();
 
 describe('registerRules', (): void => {
-  it('holds its sets under one parent: three superseding a civ2-diplomacy rule, the fixed research costs, the ages, the cost by age, the two barbarian fixes, the pollution score, the computer launch wait, and the two build sets', (): void => {
+  it('holds its sets under one parent: three superseding a civ2-diplomacy rule, the fixed research costs, the ages, the cost by age, the two barbarian fixes, the pollution score, the computer launch wait, the two build sets and the war menu', (): void => {
     const game = loadGame();
 
     expect(ENHANCED).equal('civ2-enhanced');
@@ -79,6 +86,7 @@ describe('registerRules', (): void => {
       COMPUTER_LAUNCH_WAIT,
       NEW_CITIES_BUILD_NOTHING,
       UNITS_DONT_REPEAT,
+      WAR_MENU_MET,
     ]);
     expect(game.ruleSets.get(NEW_CITIES_BUILD_NOTHING)!.supersedes()).eql([
       CIV2_FIRST_BUILD_DEFENDER,
@@ -207,5 +215,44 @@ describe('registerRules', (): void => {
 
   it('fails to load before civ2-diplomacy, rather than run its fixes out of order', (): void => {
     expect(() => register(new Game())).throw();
+  });
+
+  it('offers war in the favours menu only on a civilization the person is in contact with, or on any with the set off (civ-clone/web-renderer#1085)', (): void => {
+    const offered = (on: boolean, met: boolean): boolean => {
+      const game = loadGame(),
+        person = new Player(game.rules),
+        computer = new Player(game.rules),
+        third = new Player(game.rules);
+
+      game.players.register(person, computer, third);
+      game.clients.register(
+        Object.assign(Object.create(Client.prototype), {
+          player: () => person,
+        }),
+        ...[computer, third].map((player) =>
+          Object.assign(Object.create(AIClient.prototype), {
+            player: () => player,
+          })
+        )
+      );
+      game.ruleSets.set(WAR_MENU_MET, on);
+      makeContact(game.interactions, person, computer, game.rules);
+
+      if (met) {
+        makeContact(game.interactions, person, third, game.rules);
+      }
+
+      const negotiation = new Negotiation(person, computer, game.rules),
+        answers = game.rules.process(
+          ProposalAvailable,
+          new JoinWar(third, person, negotiation, game.rules)
+        );
+
+      return answers.length > 0 && answers.every((answer) => answer === true);
+    };
+
+    expect(offered(true, false)).false;
+    expect(offered(true, true)).true;
+    expect(offered(false, false)).true;
   });
 });

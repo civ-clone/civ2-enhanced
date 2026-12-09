@@ -3,7 +3,7 @@
 //  II as the original plays it (OpenCiv2's Classic behaviour), the fix OpenCiv2 makes by default; all are beneath
 //  `ENHANCED`, so a game can switch them as one.
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UNITS_DONT_REPEAT = exports.NEW_CITIES_BUILD_NOTHING = exports.COMPUTER_LAUNCH_WAIT = exports.POLLUTION_SCORE = exports.BARBARIAN_CITIES = exports.BARBARIAN_UPRISINGS = exports.RESEARCH_COST_BY_AGE = exports.AGES = exports.FIXED_RESEARCH_COSTS = exports.TREATY_BREAKING = exports.BORDER_INTRUDERS = exports.ATTITUDE_DRIFT = exports.ENHANCED = void 0;
+exports.WAR_MENU_MET = exports.UNITS_DONT_REPEAT = exports.NEW_CITIES_BUILD_NOTHING = exports.COMPUTER_LAUNCH_WAIT = exports.POLLUTION_SCORE = exports.BARBARIAN_CITIES = exports.BARBARIAN_UPRISINGS = exports.RESEARCH_COST_BY_AGE = exports.AGES = exports.FIXED_RESEARCH_COSTS = exports.TREATY_BREAKING = exports.BORDER_INTRUDERS = exports.ATTITUDE_DRIFT = exports.ENHANCED = void 0;
 /** Every rule set of this package. */
 exports.ENHANCED = 'civ2-enhanced';
 /**
@@ -81,4 +81,10 @@ exports.NEW_CITIES_BUILD_NOTHING = 'civ2-enhanced:new-cities-build-nothing';
  *  civ2-unit's rule for that while it is on. On to start with, as Civilization's is (Dom, 2026-12-09).
  */
 exports.UNITS_DONT_REPEAT = 'civ2-enhanced:units-dont-repeat';
+/**
+ * In talks, the favours menu offers war only on a civilization you're in contact with (civ-clone/web-renderer#1085).
+ *  Takes the place of `civ2-diplomacy`'s rule, which, as the original, offers war on every other civilization, met or
+ *  not. On to start with.
+ */
+exports.WAR_MENU_MET = 'civ2-enhanced:war-menu-met';
 //# sourceMappingURL=RuleSets.js.map
