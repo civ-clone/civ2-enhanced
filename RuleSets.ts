@@ -92,3 +92,10 @@ export const NEW_CITIES_BUILD_NOTHING =
  *  civ2-unit's rule for that while it is on. On to start with, as Civilization's is (Dom, 2026-12-09).
  */
 export const UNITS_DONT_REPEAT = 'civ2-enhanced:units-dont-repeat';
+
+/**
+ * In talks, the favours menu offers war only on a civilization you're in contact with (civ-clone/web-renderer#1085).
+ *  Takes the place of `civ2-diplomacy`'s rule, which, as the original, offers war on every other civilization, met or
+ *  not. On to start with.
+ */
+export const WAR_MENU_MET = 'civ2-enhanced:war-menu-met';

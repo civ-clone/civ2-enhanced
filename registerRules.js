@@ -20,6 +20,7 @@ const RuleIds_7 = require("@civ-clone/civ2-diplomacy/RuleIds");
 const core_game_1 = require("@civ-clone/core-game");
 const RuleSet_1 = require("@civ-clone/core-rule/RuleSet");
 const turnStart_1 = require("./Rules/Player/turnStart");
+const warMenu_1 = require("./Rules/Diplomacy/warMenu");
 const register = (game) => {
     // The ids superseded are imported from their packages, so renaming one breaks this build rather than leaving both
     //  rules running. The sets before their rules, so each rule is switched as it arrives. A set of its own for each
@@ -39,7 +40,9 @@ const register = (game) => {
     new RuleSet_1.default(RuleSets_1.NEW_CITIES_BUILD_NOTHING, { enabled: false, supersedes: [RuleIds_3.FIRST_BUILD_DEFENDER_RULE] }, RuleIds_1.NO_FIRST_BUILD_RULE), 
     // And a city asks after each unit unless this is switched off, when it builds the same unit again, as the
     //  original's does.
-    new RuleSet_1.default(RuleSets_1.UNITS_DONT_REPEAT, { supersedes: [RuleIds_3.REPEAT_UNIT_RULE] }, RuleIds_1.NO_REPEAT_RULE)));
+    new RuleSet_1.default(RuleSets_1.UNITS_DONT_REPEAT, { supersedes: [RuleIds_3.REPEAT_UNIT_RULE] }, RuleIds_1.NO_REPEAT_RULE), 
+    // civ-clone/web-renderer#1085
+    new RuleSet_1.default(RuleSets_1.WAR_MENU_MET, { supersedes: [RuleIds_7.JOIN_WAR_AVAILABLE_RULE] }, RuleIds_1.WAR_MENU_MET_RULE)));
     // Each where the rule it replaces runs, to keep Civilization II's order. civ2-diplomacy must be loaded first: `after`
     //  throws when the rule named isn't there, so a load-order mistake fails loudly.
     const replaced = {
@@ -71,6 +74,8 @@ const register = (game) => {
     game.rules.register(...(0, computerLaunch_1.default)(game));
     // civ-clone/web-renderer#1828: rules that do nothing, in place of civ2-unit's, which loads after this.
     game.rules.register(...(0, buildRules_1.getNoFirstBuildRules)(), ...(0, buildRules_1.getNoRepeatRules)());
+    // civ-clone/web-renderer#1085: one of the menu's answers, which every one of must allow, so its place doesn't matter.
+    game.rules.register(...(0, warMenu_1.default)(game));
 };
 exports.register = register;
 // The plugin loader imports each package for this side effect, as it does `registerRules` elsewhere.

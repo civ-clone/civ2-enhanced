@@ -40,3 +40,6 @@ export declare const NO_FIRST_BUILD_RULE =
 /** A finished unit isn't built again. */
 export declare const NO_REPEAT_RULE =
   'civ2-enhanced:city/building-complete/no-repeat';
+/** The favours menu offers war only on a civilization the person is in contact with (civ-clone/web-renderer#1085). */
+export declare const WAR_MENU_MET_RULE =
+  'civ2-enhanced:proposal/available/join-war';

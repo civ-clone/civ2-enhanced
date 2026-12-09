@@ -12,6 +12,7 @@ import {
   RESEARCH_COST_BY_AGE,
   TREATY_BREAKING,
   UNITS_DONT_REPEAT,
+  WAR_MENU_MET,
 } from './RuleSets';
 import {
   AGE_BY_EPOCH_RULE,
@@ -30,6 +31,7 @@ import {
   TIERED_COST_RULE,
   TREATY_BREAKING_RULE,
   UPRISING_RULE,
+  WAR_MENU_MET_RULE,
 } from './RuleIds';
 import {
   CITY_BUILD_RULE as CIV2_CITY_BUILD_RULE,
@@ -56,12 +58,14 @@ import rateByAge from './Rules/Research/rateByAge';
 import {
   ATTITUDE_DRIFT_RULE as CIV2_ATTITUDE_DRIFT_RULE,
   BORDER_INTRUDERS_RULE as CIV2_BORDER_INTRUDERS_RULE,
+  JOIN_WAR_AVAILABLE_RULE as CIV2_JOIN_WAR_AVAILABLE_RULE,
   TREATY_BREAKING_RULE as CIV2_TREATY_BREAKING_RULE,
 } from '@civ-clone/civ2-diplomacy/RuleIds';
 import { Game, defaultGame } from '@civ-clone/core-game';
 import Rule from '@civ-clone/core-rule/Rule';
 import RuleSet from '@civ-clone/core-rule/RuleSet';
 import playerTurnStart from './Rules/Player/turnStart';
+import warMenu from './Rules/Diplomacy/warMenu';
 
 export const register = (game: Game): void => {
   // The ids superseded are imported from their packages, so renaming one breaks this build rather than leaving both
@@ -138,6 +142,12 @@ export const register = (game: Game): void => {
         UNITS_DONT_REPEAT,
         { supersedes: [CIV2_REPEAT_UNIT_RULE] },
         NO_REPEAT_RULE
+      ),
+      // civ-clone/web-renderer#1085
+      new RuleSet(
+        WAR_MENU_MET,
+        { supersedes: [CIV2_JOIN_WAR_AVAILABLE_RULE] },
+        WAR_MENU_MET_RULE
       )
     )
   );
@@ -186,6 +196,9 @@ export const register = (game: Game): void => {
 
   // civ-clone/web-renderer#1828: rules that do nothing, in place of civ2-unit's, which loads after this.
   game.rules.register(...getNoFirstBuildRules(), ...getNoRepeatRules());
+
+  // civ-clone/web-renderer#1085: one of the menu's answers, which every one of must allow, so its place doesn't matter.
+  game.rules.register(...warMenu(game));
 };
 
 // The plugin loader imports each package for this side effect, as it does `registerRules` elsewhere.
