@@ -8,8 +8,10 @@ import {
   ENHANCED,
   POLLUTION_SCORE,
   FIXED_RESEARCH_COSTS,
+  NEW_CITIES_BUILD_NOTHING,
   RESEARCH_COST_BY_AGE,
   TREATY_BREAKING,
+  UNITS_DONT_REPEAT,
 } from './RuleSets';
 import {
   AGE_BY_EPOCH_RULE,
@@ -20,6 +22,8 @@ import {
   BARBARIAN_CITY_BUILD_RULE,
   BORDER_INTRUDERS_RULE,
   COMPUTER_LAUNCH_WAIT_RULE,
+  NO_FIRST_BUILD_RULE,
+  NO_REPEAT_RULE,
   POLLUTION_SCORE_RULE,
   RATE_MULTIPLIER_BY_AGE_RULE,
   REACH_AGE_RULE,
@@ -31,6 +35,14 @@ import {
   CITY_BUILD_RULE as CIV2_CITY_BUILD_RULE,
   LAND_UPRISING_RULE as CIV2_LAND_UPRISING_RULE,
 } from '@civ-clone/civ2-barbarians/RuleIds';
+import {
+  FIRST_BUILD_DEFENDER_RULE as CIV2_FIRST_BUILD_DEFENDER_RULE,
+  REPEAT_UNIT_RULE as CIV2_REPEAT_UNIT_RULE,
+} from '@civ-clone/civ2-unit/RuleIds';
+import {
+  getNoFirstBuildRules,
+  getNoRepeatRules,
+} from './Rules/City/buildRules';
 import CIV2_SCORE_RULE_IDS from '@civ-clone/civ2-score/RuleIds';
 import CIV2_SPACESHIP_RULE_IDS from '@civ-clone/civ2-spaceship/RuleIds';
 import computerLaunch from './Rules/Spaceship/computerLaunch';
@@ -112,6 +124,20 @@ export const register = (game: Game): void => {
           supersedes: [CIV2_SPACESHIP_RULE_IDS.computerLaunch],
         },
         COMPUTER_LAUNCH_WAIT_RULE
+      ),
+      // civ-clone/web-renderer#1828: the build options that were a browser's, as rules saved with the game, as
+      //  Civilization's are. A new city starts on a defender, as the original's does, unless this is switched on.
+      new RuleSet(
+        NEW_CITIES_BUILD_NOTHING,
+        { enabled: false, supersedes: [CIV2_FIRST_BUILD_DEFENDER_RULE] },
+        NO_FIRST_BUILD_RULE
+      ),
+      // And a city asks after each unit unless this is switched off, when it builds the same unit again, as the
+      //  original's does.
+      new RuleSet(
+        UNITS_DONT_REPEAT,
+        { supersedes: [CIV2_REPEAT_UNIT_RULE] },
+        NO_REPEAT_RULE
       )
     )
   );
@@ -157,6 +183,9 @@ export const register = (game: Game): void => {
 
   // civ2-spaceship loads after this, too: only one of the two launches is ever on.
   game.rules.register(...computerLaunch(game));
+
+  // civ-clone/web-renderer#1828: rules that do nothing, in place of civ2-unit's, which loads after this.
+  game.rules.register(...getNoFirstBuildRules(), ...getNoRepeatRules());
 };
 
 // The plugin loader imports each package for this side effect, as it does `registerRules` elsewhere.

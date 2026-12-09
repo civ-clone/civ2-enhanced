@@ -66,3 +66,16 @@ export declare const POLLUTION_SCORE = 'civ2-enhanced:pollution-score';
  */
 export declare const COMPUTER_LAUNCH_WAIT =
   'civ2-enhanced:computer-launch-wait';
+/**
+ * A new city starts on nothing and its player chooses (civ-clone/web-renderer#1828). The original starts a person's new
+ *  city on the best defender it can build (`city_create`). Takes the place of civ2-unit's rule for that while it is on.
+ *  Off to start with, as Civilization's is (Dom, 2026-12-09), so a new city builds a defender.
+ */
+export declare const NEW_CITIES_BUILD_NOTHING =
+  'civ2-enhanced:new-cities-build-nothing';
+/**
+ * A city that finishes a unit asks its player what to build next (civ-clone/web-renderer#1828). The original keeps a
+ *  person's city building the same unit, whatever it is (`city_process_production_unit`). Takes the place of
+ *  civ2-unit's rule for that while it is on. On to start with, as Civilization's is (Dom, 2026-12-09).
+ */
+export declare const UNITS_DONT_REPEAT = 'civ2-enhanced:units-dont-repeat';

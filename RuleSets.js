@@ -3,7 +3,7 @@
 //  II as the original plays it (OpenCiv2's Classic behaviour), the fix OpenCiv2 makes by default; all are beneath
 //  `ENHANCED`, so a game can switch them as one.
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.COMPUTER_LAUNCH_WAIT = exports.POLLUTION_SCORE = exports.BARBARIAN_CITIES = exports.BARBARIAN_UPRISINGS = exports.RESEARCH_COST_BY_AGE = exports.AGES = exports.FIXED_RESEARCH_COSTS = exports.TREATY_BREAKING = exports.BORDER_INTRUDERS = exports.ATTITUDE_DRIFT = exports.ENHANCED = void 0;
+exports.UNITS_DONT_REPEAT = exports.NEW_CITIES_BUILD_NOTHING = exports.COMPUTER_LAUNCH_WAIT = exports.POLLUTION_SCORE = exports.BARBARIAN_CITIES = exports.BARBARIAN_UPRISINGS = exports.RESEARCH_COST_BY_AGE = exports.AGES = exports.FIXED_RESEARCH_COSTS = exports.TREATY_BREAKING = exports.BORDER_INTRUDERS = exports.ATTITUDE_DRIFT = exports.ENHANCED = void 0;
 /** Every rule set of this package. */
 exports.ENHANCED = 'civ2-enhanced';
 /**
@@ -69,4 +69,16 @@ exports.POLLUTION_SCORE = 'civ2-enhanced:pollution-score';
  *  barbarians' ship's, always 0, so it never waits. Off to start with.
  */
 exports.COMPUTER_LAUNCH_WAIT = 'civ2-enhanced:computer-launch-wait';
+/**
+ * A new city starts on nothing and its player chooses (civ-clone/web-renderer#1828). The original starts a person's new
+ *  city on the best defender it can build (`city_create`). Takes the place of civ2-unit's rule for that while it is on.
+ *  Off to start with, as Civilization's is (Dom, 2026-12-09), so a new city builds a defender.
+ */
+exports.NEW_CITIES_BUILD_NOTHING = 'civ2-enhanced:new-cities-build-nothing';
+/**
+ * A city that finishes a unit asks its player what to build next (civ-clone/web-renderer#1828). The original keeps a
+ *  person's city building the same unit, whatever it is (`city_process_production_unit`). Takes the place of
+ *  civ2-unit's rule for that while it is on. On to start with, as Civilization's is (Dom, 2026-12-09).
+ */
+exports.UNITS_DONT_REPEAT = 'civ2-enhanced:units-dont-repeat';
 //# sourceMappingURL=RuleSets.js.map
