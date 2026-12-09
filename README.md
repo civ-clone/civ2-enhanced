@@ -38,6 +38,13 @@ the original reviews its relations only with the human.
   original ends it on the computer player's side only, so the person's side still reads the treaty; civ-clone keeps one
   treaty for both sides, so it ends for both, unannounced).
 
+## Talks
+
+- `civ2-enhanced:war-menu-met` (`WAR_MENU_MET`), on to start with: `civ2-enhanced:proposal/available/join-war`
+  (`ProposalAvailable`) offers the person war, in the favours menu, only on a civilization the person is in contact
+  with. It takes the place of `civ2-diplomacy:proposal/available/join-war`, which, as the original, offers war on every
+  other civilization, met or not (civ-clone/web-renderer#1085). A war a computer player asks for is untouched.
+
 ## Fixed research costs
 
 `civ2-enhanced:fixed-research-costs` (`FIXED_RESEARCH_COSTS`), on to start with: `civ2-enhanced:research/cost/by-tier`
