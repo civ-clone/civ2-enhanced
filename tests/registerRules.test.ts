@@ -218,41 +218,58 @@ describe('registerRules', (): void => {
   });
 
   it('offers war in the favours menu only on a civilization the person is in contact with, or on any with the set off (civ-clone/web-renderer#1085)', (): void => {
-    const offered = (on: boolean, met: boolean): boolean => {
-      const game = loadGame(),
-        person = new Player(game.rules),
-        computer = new Player(game.rules),
-        third = new Player(game.rules);
+    const answered = (
+        on: boolean,
+        met: boolean,
+        byComputer: boolean = false
+      ): boolean[] => {
+        const game = loadGame(),
+          person = new Player(game.rules),
+          computer = new Player(game.rules),
+          third = new Player(game.rules);
 
-      game.players.register(person, computer, third);
-      game.clients.register(
-        Object.assign(Object.create(Client.prototype), {
-          player: () => person,
-        }),
-        ...[computer, third].map((player) =>
-          Object.assign(Object.create(AIClient.prototype), {
-            player: () => player,
-          })
-        )
-      );
-      game.ruleSets.set(WAR_MENU_MET, on);
-      makeContact(game.interactions, person, computer, game.rules);
-
-      if (met) {
-        makeContact(game.interactions, person, third, game.rules);
-      }
-
-      const negotiation = new Negotiation(person, computer, game.rules),
-        answers = game.rules.process(
-          ProposalAvailable,
-          new JoinWar(third, person, negotiation, game.rules)
+        game.players.register(person, computer, third);
+        game.clients.register(
+          Object.assign(Object.create(Client.prototype), {
+            player: () => person,
+          }),
+          ...[computer, third].map((player) =>
+            Object.assign(Object.create(AIClient.prototype), {
+              player: () => player,
+            })
+          )
         );
+        game.ruleSets.set(WAR_MENU_MET, on);
+        makeContact(game.interactions, person, computer, game.rules);
 
-      return answers.length > 0 && answers.every((answer) => answer === true);
-    };
+        if (met) {
+          makeContact(game.interactions, person, third, game.rules);
+        }
+
+        const negotiation = new Negotiation(person, computer, game.rules);
+
+        return game.rules.process(
+          ProposalAvailable,
+          new JoinWar(
+            third,
+            byComputer ? computer : person,
+            negotiation,
+            game.rules
+          )
+        );
+      },
+      offered = (on: boolean, met: boolean): boolean => {
+        const answers = answered(on, met);
+
+        return answers.length > 0 && answers.every((answer) => answer === true);
+      };
 
     expect(offered(true, false)).false;
     expect(offered(true, true)).true;
     expect(offered(false, false)).true;
+
+    // A war the computer player proposes, on one the person hasn't met, is left as civ2-diplomacy has it: the set
+    //  answers only for the person's own (civ-clone/web-renderer#1863).
+    expect(answered(true, false, true)).eql(answered(false, false, true));
   });
 });
