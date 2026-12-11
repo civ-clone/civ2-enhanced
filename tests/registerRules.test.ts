@@ -270,6 +270,7 @@ describe('registerRules', (): void => {
 
     // A war the computer player proposes, on one the person hasn't met, is left as civ2-diplomacy has it: the set
     //  answers only for the person's own (civ-clone/web-renderer#1863).
-    expect(answered(true, false, true)).eql(answered(false, false, true));
+    expect(answered(true, false, true)).eql([]);
+    expect(answered(false, false, true)).eql([]);
   });
 });
