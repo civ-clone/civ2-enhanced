@@ -9,6 +9,7 @@ const buildRules_1 = require("./Rules/City/buildRules");
 const RuleIds_4 = require("@civ-clone/civ2-score/RuleIds");
 const RuleIds_5 = require("@civ-clone/civ2-spaceship/RuleIds");
 const computerLaunch_1 = require("./Rules/Spaceship/computerLaunch");
+const defenderPromotionShare_1 = require("./Rules/Unit/defenderPromotionShare");
 const cityBuild_1 = require("./Rules/Barbarians/cityBuild");
 const pollution_1 = require("./Rules/Score/pollution");
 const uprising_1 = require("./Rules/Barbarians/uprising");
@@ -76,6 +77,12 @@ const register = (game) => {
     game.rules.register(...(0, buildRules_1.getNoFirstBuildRules)(), ...(0, buildRules_1.getNoRepeatRules)());
     // civ-clone/web-renderer#1085: one of the menu's answers, which every one of must allow, so its place doesn't matter.
     game.rules.register(...(0, warMenu_1.default)(game));
+    // Promotions (web-renderer docs/promotions-plan.md, answer 14): the choice of defender counts a promotion's defence
+    //  that depends on the battle as well as what it always adds. civ2-unit asks the first answer, and registers none.
+    game.rules.register(...(0, defenderPromotionShare_1.default)({
+        ruleRegistry: game.rules,
+        unitImprovementRegistry: game.unitImprovements,
+    }));
 };
 exports.register = register;
 // The plugin loader imports each package for this side effect, as it does `registerRules` elsewhere.

@@ -140,3 +140,12 @@ that rule runs. Without `civ2-barbarians` loaded they are only orphans.
   with no discount (`civ2-score`'s `pollutionScore`). Supersedes `civ2-score:player/score/pollution`, which, as the
   original, costs every civilization the same for the whole world's pollution, less what lies near computer
   players' cities. civ2-score loads after this package, so the term comes first in the list while the set is on.
+
+## Promotions
+
+- `civ2-enhanced:unit/defender-rank/promotion-share` (`DEFENDER_PROMOTION_SHARE_RULE`), in no set, always on: the
+  choice of defender (civ2-unit's `defenderScore`) counts the defence a candidate's promotions add in this battle (a
+  Garrison in a city), as well as what they always add (a veteran's half). It answers civ2-unit's
+  `DefenderPromotionShare`, of which civ2-unit registers none, and asks only promotions' `Strength` rules (described
+  `promotion_strength`), never the others, so the Pikemen's bonus stays out of it as in the original. While `Veteran`
+  is the only promotion, as it is without an add-on, it answers as Civilization II does.
