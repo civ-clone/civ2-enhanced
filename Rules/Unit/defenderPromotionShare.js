@@ -15,15 +15,21 @@ const Strength_1 = require("@civ-clone/core-unit/Rules/Strength");
  *  the candidate has, whose criteria hold for this battle (a Garrison in a city). Only promotions' rules are asked,
  *  never the other `Strength` rules, so the Pikemen's bonus and the like stay out of it, as in Civilization II.
  */
-const conditionalPromotionDefence = ({ ruleRegistry = RuleRegistry_1.instance, unitImprovementRegistry = UnitImprovementRegistry_1.instance, } = {}) => (attacker, candidate) => (0, promotionDefence_1.unconditionalPromotionDefence)({ ruleRegistry, unitImprovementRegistry })(attacker, candidate) +
-    ruleRegistry
-        .get(Strength_1.default)
-        .filter((rule) => (0, promotionDefence_1.promotionDefenceDescriptionsOf)(rule, 'promotion_strength').length >
-        0 &&
-        rule.enabled() &&
-        rule.validate(attacker, candidate, new Yields_1.Attack(), new Yields_1.Defence()))
-        .flatMap((rule) => (0, promotionDefence_1.promotionDefenceDescriptions)(rule, 'promotion_strength', candidate, unitImprovementRegistry))
-        .reduce((share, { value }) => share + value, 0);
+const conditionalPromotionDefence = ({ ruleRegistry = RuleRegistry_1.instance, unitImprovementRegistry = UnitImprovementRegistry_1.instance, } = {}) => {
+    const unconditional = (0, promotionDefence_1.unconditionalPromotionDefence)({
+        ruleRegistry,
+        unitImprovementRegistry,
+    });
+    return (attacker, candidate) => {
+        let share = unconditional(attacker, candidate);
+        for (const [rule, descriptions] of (0, promotionDefence_1.describedRules)(ruleRegistry.get(Strength_1.default), 'promotion_strength')) {
+            if (rule.validate(attacker, candidate, new Yields_1.Attack(), new Yields_1.Defence())) {
+                share += (0, promotionDefence_1.shareOf)(descriptions, candidate, unitImprovementRegistry);
+            }
+        }
+        return share;
+    };
+};
 exports.conditionalPromotionDefence = conditionalPromotionDefence;
 /**
  * `civ2-enhanced:unit/defender-rank/promotion-share`: Civilization II's choice of defender (`defenderScore`) counts a

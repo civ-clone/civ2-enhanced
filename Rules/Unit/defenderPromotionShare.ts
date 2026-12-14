@@ -1,8 +1,8 @@
 import { Attack, Defence } from '@civ-clone/core-unit/Yields';
 import {
   DefenderPromotionShare,
-  promotionDefenceDescriptions,
-  promotionDefenceDescriptionsOf,
+  describedRules,
+  shareOf,
   unconditionalPromotionDefence,
 } from '@civ-clone/civ2-unit/lib/promotionDefence';
 import {
@@ -30,34 +30,30 @@ export interface DefenderPromotionShareDependencies {
  *  the candidate has, whose criteria hold for this battle (a Garrison in a city). Only promotions' rules are asked,
  *  never the other `Strength` rules, so the Pikemen's bonus and the like stay out of it, as in Civilization II.
  */
-export const conditionalPromotionDefence =
-  ({
-    ruleRegistry = ruleRegistryInstance,
-    unitImprovementRegistry = unitImprovementRegistryInstance,
-  }: DefenderPromotionShareDependencies = {}) =>
-  (attacker: Unit, candidate: Unit): number =>
-    unconditionalPromotionDefence({ ruleRegistry, unitImprovementRegistry })(
-      attacker,
-      candidate
-    ) +
-    ruleRegistry
-      .get(Strength)
-      .filter(
-        (rule: Strength): boolean =>
-          promotionDefenceDescriptionsOf(rule, 'promotion_strength').length >
-            0 &&
-          rule.enabled() &&
-          rule.validate(attacker, candidate, new Attack(), new Defence())
-      )
-      .flatMap((rule: Strength) =>
-        promotionDefenceDescriptions(
-          rule,
-          'promotion_strength',
-          candidate,
-          unitImprovementRegistry
-        )
-      )
-      .reduce((share: number, { value }): number => share + value, 0);
+export const conditionalPromotionDefence = ({
+  ruleRegistry = ruleRegistryInstance,
+  unitImprovementRegistry = unitImprovementRegistryInstance,
+}: DefenderPromotionShareDependencies = {}) => {
+  const unconditional = unconditionalPromotionDefence({
+    ruleRegistry,
+    unitImprovementRegistry,
+  });
+
+  return (attacker: Unit, candidate: Unit): number => {
+    let share = unconditional(attacker, candidate);
+
+    for (const [rule, descriptions] of describedRules(
+      ruleRegistry.get(Strength),
+      'promotion_strength'
+    )) {
+      if (rule.validate(attacker, candidate, new Attack(), new Defence())) {
+        share += shareOf(descriptions, candidate, unitImprovementRegistry);
+      }
+    }
+
+    return share;
+  };
+};
 
 /**
  * `civ2-enhanced:unit/defender-rank/promotion-share`: Civilization II's choice of defender (`defenderScore`) counts a
