@@ -55,3 +55,11 @@ export const NO_REPEAT_RULE = 'civ2-enhanced:city/building-complete/no-repeat';
 
 /** The favours menu offers war only on a civilization the person is in contact with (civ-clone/web-renderer#1085). */
 export const WAR_MENU_MET_RULE = 'civ2-enhanced:proposal/available/join-war';
+
+/**
+ * Civilization II's choice of defender counts the defence a candidate's promotions add in this battle (a Garrison in a
+ *  city), not only what they always add: civ2-unit's `DefenderPromotionShare` seam. Not part of a rule set: while
+ *  `Veteran` is the only promotion, as it is without an add-on, it answers as Civilization II does.
+ */
+export const DEFENDER_PROMOTION_SHARE_RULE =
+  'civ2-enhanced:unit/defender-rank/promotion-share';
