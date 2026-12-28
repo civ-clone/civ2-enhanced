@@ -63,3 +63,54 @@ export const WAR_MENU_MET_RULE = 'civ2-enhanced:proposal/available/join-war';
  */
 export const DEFENDER_PROMOTION_SHARE_RULE =
   'civ2-enhanced:unit/defender-rank/promotion-share';
+
+/** A city of size 1 that Settlers or Engineers would remove doesn't complete them. */
+export const SETTLERS_WAIT_RULE =
+  'civ2-enhanced:city/hold/settlers-until-size-two';
+
+/** A discovery drops the builds it makes obsolete. */
+export const DROP_OBSOLETE_BUILDS_RULE =
+  'civ2-enhanced:research/complete/drop-obsolete-builds';
+
+/** A Wonder or improvement completed drops the builds it stands in for. */
+export const DROP_EXCLUDED_BUILDS_COMPLETE_RULE =
+  'civ2-enhanced:city/building-complete/drop-excluded-builds';
+
+/** A Wonder captured drops its captor's builds it stands in for. */
+export const DROP_EXCLUDED_BUILDS_CAPTURED_RULE =
+  'civ2-enhanced:city/captured/drop-excluded-builds';
+
+/** An improvement sold drops the build that needs it. */
+export const DROP_BUILDS_NEEDING_SOLD_RULE =
+  'civ2-enhanced:city-improvement/sold/drop-builds-needing-it';
+
+/** An improvement sabotaged drops the build that needs it. */
+export const DROP_BUILDS_NEEDING_SABOTAGED_RULE =
+  'civ2-enhanced:unit/city-sabotaged/drop-builds-needing-it';
+
+/** An improvement lost for want of its upkeep drops the build that needs it. */
+export const DROP_BUILDS_NEEDING_UNSUPPORTED_RULE =
+  'civ2-enhanced:city/process-yield/drop-builds-needing-lost';
+
+/** Changing from a build the city can no longer have costs no shields. */
+export const KEEP_REFUSED_BUILD_SHIELDS_RULE =
+  'civ2-enhanced:city/production-changed/keep-refused-build-shields';
+
+/** A captured city's build is cleared. */
+export const CLEAR_CAPTURED_BUILD_RULE =
+  'civ2-enhanced:city/captured/clear-build';
+
+/** Each Wonder of the sea is built only in a coastal city. */
+export const COASTAL_WONDER_RULES = {
+  Colossus: 'civ2-enhanced:city/build/coastal/Colossus',
+  Lighthouse: 'civ2-enhanced:city/build/coastal/Lighthouse',
+  MagellansExpedition: 'civ2-enhanced:city/build/coastal/MagellansExpedition',
+  DarwinsVoyage: 'civ2-enhanced:city/build/coastal/DarwinsVoyage',
+};
+
+/** A barbarian leader killed by a civilization pays it his ransom, whoever defended. */
+export const RANSOM_RULE = 'civ2-enhanced:unit/destroyed/ransom';
+
+/** A unit beside another player's empty city meets its owner. */
+export const TALKS_BEFORE_AN_EMPTY_CITY_RULE =
+  'civ2-enhanced:unit/meets/owner-of-empty-city';

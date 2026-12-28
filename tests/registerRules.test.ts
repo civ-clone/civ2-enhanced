@@ -2,14 +2,21 @@ import {
   AGES,
   ATTITUDE_DRIFT,
   BARBARIAN_CITIES,
+  BARBARIAN_LEADER_RANSOM,
   BARBARIAN_UPRISINGS,
   BORDER_INTRUDERS,
+  CAPTURED_CITY_BUILD,
+  COASTAL_WONDERS,
   COMPUTER_LAUNCH_WAIT,
+  CROWDING_KEEPS_CITY_SPACING,
   ENHANCED,
   FIXED_RESEARCH_COSTS,
   NEW_CITIES_BUILD_NOTHING,
+  OBSOLETE_BUILDS,
   POLLUTION_SCORE,
   RESEARCH_COST_BY_AGE,
+  SETTLERS_WAIT_FOR_SIZE_TWO,
+  TALKS_BEFORE_AN_EMPTY_CITY,
   TREATY_BREAKING,
   UNITS_DONT_REPEAT,
   WAR_MENU_MET,
@@ -32,6 +39,10 @@ import {
   JOIN_WAR_AVAILABLE_RULE as CIV2_JOIN_WAR_AVAILABLE,
   TREATY_BREAKING_RULE as CIV2_TREATY_BREAKING,
 } from '@civ-clone/civ2-diplomacy/RuleIds';
+import { CROWDS_PERSON_RULE } from '@civ-clone/simple-ai-client/RuleIds';
+import { KEEP_CAPTURED_BUILD_RULE } from '@civ-clone/civ2-city/RuleIds';
+import { RANSOM_RULE as CIV2_RANSOM } from '@civ-clone/civ2-barbarians/RuleIds';
+import { loadGame as loadEverything } from './lib/game';
 import AIClient from '@civ-clone/core-ai-client/AIClient';
 import Client from '@civ-clone/core-client/Client';
 import { Game } from '@civ-clone/core-game/Game';
@@ -69,7 +80,7 @@ const enabled = (game: Game, id: string): boolean =>
   game.rules.getById(id)!.enabled();
 
 describe('registerRules', (): void => {
-  it('holds its sets under one parent: three superseding a civ2-diplomacy rule, the fixed research costs, the ages, the cost by age, the two barbarian fixes, the pollution score, the computer launch wait, the two build sets and the war menu', (): void => {
+  it('holds its sets under one parent: three superseding a civ2-diplomacy rule, the fixed research costs, the ages, the cost by age, the two barbarian fixes, the pollution score, the computer launch wait, the two build sets, the war menu and the seven civ1-enhanced has too', (): void => {
     const game = loadGame();
 
     expect(ENHANCED).equal('civ2-enhanced');
@@ -87,6 +98,13 @@ describe('registerRules', (): void => {
       NEW_CITIES_BUILD_NOTHING,
       UNITS_DONT_REPEAT,
       WAR_MENU_MET,
+      CROWDING_KEEPS_CITY_SPACING,
+      SETTLERS_WAIT_FOR_SIZE_TWO,
+      OBSOLETE_BUILDS,
+      CAPTURED_CITY_BUILD,
+      COASTAL_WONDERS,
+      BARBARIAN_LEADER_RANSOM,
+      TALKS_BEFORE_AN_EMPTY_CITY,
     ]);
     expect(game.ruleSets.get(NEW_CITIES_BUILD_NOTHING)!.supersedes()).eql([
       CIV2_FIRST_BUILD_DEFENDER,
@@ -129,6 +147,45 @@ describe('registerRules', (): void => {
     replacements.forEach(([, civ2Rule, rule]) => {
       expect(enabled(game, civ2Rule), civ2Rule).true;
       expect(enabled(game, rule), rule).false;
+    });
+  });
+
+  it('starts with the seven sets civ1-enhanced has too on, each switched by itself or with the rest, and every rule they name registered', (): void => {
+    const game = loadEverything();
+
+    (
+      [
+        [CROWDING_KEEPS_CITY_SPACING, [CROWDS_PERSON_RULE]],
+        [SETTLERS_WAIT_FOR_SIZE_TWO, []],
+        [OBSOLETE_BUILDS, []],
+        [CAPTURED_CITY_BUILD, [KEEP_CAPTURED_BUILD_RULE]],
+        [COASTAL_WONDERS, []],
+        [BARBARIAN_LEADER_RANSOM, [CIV2_RANSOM]],
+        [TALKS_BEFORE_AN_EMPTY_CITY, []],
+      ] as [string, string[]][]
+    ).forEach(([id, superseded]) => {
+      const set = game.ruleSets.get(id)!,
+        check = (on: boolean): void => {
+          set
+            .memberIds()
+            .forEach((rule) => expect(enabled(game, rule), rule).equal(on));
+          superseded.forEach((rule) =>
+            expect(enabled(game, rule), rule).equal(!on)
+          );
+        };
+
+      expect(set.supersedes(), id).eql(superseded);
+      expect(game.ruleSets.state(id), id).equal('on');
+      check(true);
+
+      game.ruleSets.set(id, false);
+      check(false);
+
+      game.ruleSets.set(id, true);
+      game.ruleSets.set(ENHANCED, false);
+      check(false);
+
+      game.ruleSets.set(ENHANCED, true);
     });
   });
 
