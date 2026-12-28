@@ -159,7 +159,7 @@ describe('a civil war by captor', function (this: Suite): void {
 describe('the cities that rebel', function (this: Suite): void {
   this.timeout(20000);
 
-  // A capital with more than twice the citizens of its four other cities: the original gives the rebels all four.
+  // A capital of 8 citizens and four cities of 1: the original gives the rebels all four.
   const left = async (on: boolean, person: boolean): Promise<number[][]> => {
     const { city, game, player } = await setUp(CIVIL_WAR_BY_CAPTOR, on);
 
@@ -167,17 +167,17 @@ describe('the cities that rebel', function (this: Suite): void {
 
     const loser = player(person),
       captor = player(false),
-      capital = city(loser, [1, 2]),
+      capital = city(loser, [1, 2], 8),
       others = [
         [4, 2],
         [7, 2],
         [4, 6],
         [7, 6],
-      ].map((at) => city(loser, at as [number, number]));
+      ].map((at) => city(loser, at as [number, number], 1));
 
-    for (let i = 0; i < 20; i++) {
-      game.cityGrowth.getByCity(capital).grow();
-    }
+    expect(
+      [capital, ...others].map((of) => game.cityGrowth.getByCity(of).size())
+    ).eql([8, 1, 1, 1, 1]);
 
     capital.transfer(captor);
 
