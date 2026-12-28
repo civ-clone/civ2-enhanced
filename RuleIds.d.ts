@@ -50,3 +50,39 @@ export declare const WAR_MENU_MET_RULE =
  */
 export declare const DEFENDER_PROMOTION_SHARE_RULE =
   'civ2-enhanced:unit/defender-rank/promotion-share';
+/** A city of size 1 that Settlers or Engineers would remove doesn't complete them. */
+export declare const SETTLERS_WAIT_RULE =
+  'civ2-enhanced:city/hold/settlers-until-size-two';
+/** A discovery drops the builds it makes obsolete. */
+export declare const DROP_OBSOLETE_BUILDS_RULE =
+  'civ2-enhanced:research/complete/drop-obsolete-builds';
+/** A Wonder or improvement completed drops the builds it stands in for. */
+export declare const DROP_EXCLUDED_BUILDS_COMPLETE_RULE =
+  'civ2-enhanced:city/building-complete/drop-excluded-builds';
+/** A Wonder captured drops its captor's builds it stands in for. */
+export declare const DROP_EXCLUDED_BUILDS_CAPTURED_RULE =
+  'civ2-enhanced:city/captured/drop-excluded-builds';
+/** An improvement sold drops the build that needs it. */
+export declare const DROP_BUILDS_NEEDING_SOLD_RULE =
+  'civ2-enhanced:city-improvement/sold/drop-builds-needing-it';
+/** An improvement sabotaged drops the build that needs it. */
+export declare const DROP_BUILDS_NEEDING_SABOTAGED_RULE =
+  'civ2-enhanced:unit/city-sabotaged/drop-builds-needing-it';
+/** An improvement lost for want of its upkeep drops the build that needs it. */
+export declare const DROP_BUILDS_NEEDING_UNSUPPORTED_RULE =
+  'civ2-enhanced:city/process-yield/drop-builds-needing-lost';
+/** A captured city's build is cleared. */
+export declare const CLEAR_CAPTURED_BUILD_RULE =
+  'civ2-enhanced:city/captured/clear-build';
+/** Each Wonder of the sea is built only in a coastal city. */
+export declare const COASTAL_WONDER_RULES: {
+  Colossus: string;
+  Lighthouse: string;
+  MagellansExpedition: string;
+  DarwinsVoyage: string;
+};
+/** A barbarian leader killed by a civilization pays it his ransom, whoever defended. */
+export declare const RANSOM_RULE = 'civ2-enhanced:unit/destroyed/ransom';
+/** A unit beside another player's empty city meets its owner. */
+export declare const TALKS_BEFORE_AN_EMPTY_CITY_RULE =
+  'civ2-enhanced:unit/meets/owner-of-empty-city';

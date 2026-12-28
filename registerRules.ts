@@ -2,14 +2,21 @@ import {
   AGES,
   ATTITUDE_DRIFT,
   BARBARIAN_CITIES,
+  BARBARIAN_LEADER_RANSOM,
   BARBARIAN_UPRISINGS,
   BORDER_INTRUDERS,
+  CAPTURED_CITY_BUILD,
+  COASTAL_WONDERS,
   COMPUTER_LAUNCH_WAIT,
+  CROWDING_KEEPS_CITY_SPACING,
   ENHANCED,
   POLLUTION_SCORE,
   FIXED_RESEARCH_COSTS,
   NEW_CITIES_BUILD_NOTHING,
+  OBSOLETE_BUILDS,
   RESEARCH_COST_BY_AGE,
+  SETTLERS_WAIT_FOR_SIZE_TWO,
+  TALKS_BEFORE_AN_EMPTY_CITY,
   TREATY_BREAKING,
   UNITS_DONT_REPEAT,
   WAR_MENU_MET,
@@ -22,12 +29,23 @@ import {
   ATTITUDE_DRIFT_RULE,
   BARBARIAN_CITY_BUILD_RULE,
   BORDER_INTRUDERS_RULE,
+  CLEAR_CAPTURED_BUILD_RULE,
+  COASTAL_WONDER_RULES,
   COMPUTER_LAUNCH_WAIT_RULE,
+  DROP_BUILDS_NEEDING_SABOTAGED_RULE,
+  DROP_BUILDS_NEEDING_SOLD_RULE,
+  DROP_BUILDS_NEEDING_UNSUPPORTED_RULE,
+  DROP_EXCLUDED_BUILDS_CAPTURED_RULE,
+  DROP_EXCLUDED_BUILDS_COMPLETE_RULE,
+  DROP_OBSOLETE_BUILDS_RULE,
   NO_FIRST_BUILD_RULE,
   NO_REPEAT_RULE,
   POLLUTION_SCORE_RULE,
+  RANSOM_RULE,
   RATE_MULTIPLIER_BY_AGE_RULE,
   REACH_AGE_RULE,
+  SETTLERS_WAIT_RULE,
+  TALKS_BEFORE_AN_EMPTY_CITY_RULE,
   TIERED_COST_RULE,
   TREATY_BREAKING_RULE,
   UPRISING_RULE,
@@ -36,11 +54,27 @@ import {
 import {
   CITY_BUILD_RULE as CIV2_CITY_BUILD_RULE,
   LAND_UPRISING_RULE as CIV2_LAND_UPRISING_RULE,
+  RANSOM_RULE as CIV2_RANSOM_RULE,
 } from '@civ-clone/civ2-barbarians/RuleIds';
 import {
   FIRST_BUILD_DEFENDER_RULE as CIV2_FIRST_BUILD_DEFENDER_RULE,
   REPEAT_UNIT_RULE as CIV2_REPEAT_UNIT_RULE,
 } from '@civ-clone/civ2-unit/RuleIds';
+import {
+  CROWDS_PERSON_RULE,
+  CROWDS_PERSON_SPACED_RULE,
+} from '@civ-clone/simple-ai-client/RuleIds';
+import { KEEP_CAPTURED_BUILD_RULE as CIV2_KEEP_CAPTURED_BUILD_RULE } from '@civ-clone/civ2-city/RuleIds';
+import capturedBuild from './Rules/City/captured';
+import coastalWonderSites from './Rules/City/build';
+import { getSpacedRules as crowdingKeepsSpacing } from '@civ-clone/simple-ai-client/Rules/Player/settles-here';
+import { describedRequirements } from './Requirements';
+import excludedBuilds from './Rules/City/excludedBuilds';
+import leaderRansom from './Rules/Unit/destroyed';
+import lostImprovements from './Rules/City/lostImprovements';
+import obsoleteBuilds from './Rules/Player/researchComplete';
+import settlersWait from './Rules/City/hold';
+import talksBeforeAnEmptyCity from './Rules/Unit/meets';
 import {
   getNoFirstBuildRules,
   getNoRepeatRules,
@@ -149,7 +183,36 @@ export const register = (game: Game): void => {
         WAR_MENU_MET,
         { supersedes: [CIV2_JOIN_WAR_AVAILABLE_RULE] },
         WAR_MENU_MET_RULE
-      )
+      ),
+      // These seven are civ1-enhanced's fixes that Civilization II's rules need too, on to start with as they are there.
+      // The rule is simple-ai-client's own, which it leaves for a rule set to register.
+      new RuleSet(
+        CROWDING_KEEPS_CITY_SPACING,
+        { supersedes: [CROWDS_PERSON_RULE] },
+        CROWDS_PERSON_SPACED_RULE
+      ),
+      new RuleSet(SETTLERS_WAIT_FOR_SIZE_TWO, SETTLERS_WAIT_RULE),
+      new RuleSet(
+        OBSOLETE_BUILDS,
+        DROP_OBSOLETE_BUILDS_RULE,
+        DROP_EXCLUDED_BUILDS_COMPLETE_RULE,
+        DROP_EXCLUDED_BUILDS_CAPTURED_RULE,
+        DROP_BUILDS_NEEDING_SOLD_RULE,
+        DROP_BUILDS_NEEDING_SABOTAGED_RULE,
+        DROP_BUILDS_NEEDING_UNSUPPORTED_RULE
+      ),
+      new RuleSet(
+        CAPTURED_CITY_BUILD,
+        { supersedes: [CIV2_KEEP_CAPTURED_BUILD_RULE] },
+        CLEAR_CAPTURED_BUILD_RULE
+      ),
+      new RuleSet(COASTAL_WONDERS, ...Object.values(COASTAL_WONDER_RULES)),
+      new RuleSet(
+        BARBARIAN_LEADER_RANSOM,
+        { supersedes: [CIV2_RANSOM_RULE] },
+        RANSOM_RULE
+      ),
+      new RuleSet(TALKS_BEFORE_AN_EMPTY_CITY, TALKS_BEFORE_AN_EMPTY_CITY_RULE)
     )
   );
 
@@ -165,12 +228,13 @@ export const register = (game: Game): void => {
     game.rules.after(replaced[rule.id()!], rule)
   );
 
-  // civ2-barbarians loads before this package (by name): each fix where the rule it replaces runs, as above. A game
-  //  without civ2-barbarians has nothing to replace, and the fix is only an orphan, never switched on by anything.
+  // civ2-barbarians and civ2-city load before this package (by name): each fix where the rule it replaces runs, as
+  //  above. A game without them has nothing to replace, so the fix is registered where it falls.
   (
     [
       [CIV2_LAND_UPRISING_RULE, barbarianUprising(game)],
       [CIV2_CITY_BUILD_RULE, barbarianCityBuild(game)],
+      [CIV2_KEEP_CAPTURED_BUILD_RULE, capturedBuild(game)],
     ] as [string, Rule<any, any>[]][]
   ).forEach(([replaces, rules]) => {
     if (game.rules.getById(replaces)) {
@@ -200,6 +264,30 @@ export const register = (game: Game): void => {
 
   // civ-clone/web-renderer#1085: one of the menu's answers, which every one of must allow, so its place doesn't matter.
   game.rules.register(...warMenu(game));
+
+  // Rules of their own, or in place of one whose order doesn't matter: simple-ai-client loads after this, and the ransom
+  //  is paid as a unit is destroyed rather than defeated.
+  game.rules.register(
+    ...crowdingKeepsSpacing(
+      game.difficulty,
+      game.clients,
+      game.playerResearch,
+      game.rules,
+      game.cities,
+      game.terrainFeatures
+    ),
+    ...settlersWait(game),
+    ...obsoleteBuilds(game),
+    ...excludedBuilds(game),
+    ...lostImprovements(game),
+    ...coastalWonderSites(),
+    ...leaderRansom(game),
+    ...talksBeforeAnEmptyCity(game)
+  );
+
+  // What the coastal Wonders' rules need, for the Civilopedia and the reasons a city can't build something: each entry is
+  //  in force while the rule with its id is on.
+  game.requirements.add(null, ...describedRequirements);
 
   // Promotions (web-renderer docs/promotions-plan.md, answer 14): the choice of defender counts a promotion's defence
   //  that depends on the battle as well as what it always adds. civ2-unit asks the first answer, and registers none.

@@ -3,7 +3,7 @@
 //  II as the original plays it (OpenCiv2's Classic behaviour), the fix OpenCiv2 makes by default; all are beneath
 //  `ENHANCED`, so a game can switch them as one.
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.WAR_MENU_MET = exports.UNITS_DONT_REPEAT = exports.NEW_CITIES_BUILD_NOTHING = exports.COMPUTER_LAUNCH_WAIT = exports.POLLUTION_SCORE = exports.BARBARIAN_CITIES = exports.BARBARIAN_UPRISINGS = exports.RESEARCH_COST_BY_AGE = exports.AGES = exports.FIXED_RESEARCH_COSTS = exports.TREATY_BREAKING = exports.BORDER_INTRUDERS = exports.ATTITUDE_DRIFT = exports.ENHANCED = void 0;
+exports.TALKS_BEFORE_AN_EMPTY_CITY = exports.BARBARIAN_LEADER_RANSOM = exports.COASTAL_WONDERS = exports.CAPTURED_CITY_BUILD = exports.OBSOLETE_BUILDS = exports.SETTLERS_WAIT_FOR_SIZE_TWO = exports.CROWDING_KEEPS_CITY_SPACING = exports.WAR_MENU_MET = exports.UNITS_DONT_REPEAT = exports.NEW_CITIES_BUILD_NOTHING = exports.COMPUTER_LAUNCH_WAIT = exports.POLLUTION_SCORE = exports.BARBARIAN_CITIES = exports.BARBARIAN_UPRISINGS = exports.RESEARCH_COST_BY_AGE = exports.AGES = exports.FIXED_RESEARCH_COSTS = exports.TREATY_BREAKING = exports.BORDER_INTRUDERS = exports.ATTITUDE_DRIFT = exports.ENHANCED = void 0;
 /** Every rule set of this package. */
 exports.ENHANCED = 'civ2-enhanced';
 /**
@@ -87,4 +87,44 @@ exports.UNITS_DONT_REPEAT = 'civ2-enhanced:units-dont-repeat';
  *  not. On to start with.
  */
 exports.WAR_MENU_MET = 'civ2-enhanced:war-menu-met';
+/**
+ * A computer player settling up against a person's city keeps 4 tiles off, as its cities otherwise keep about that
+ *  apart. Takes the place of `simple-ai-client`'s rule, which, as the original (`ai.cpp` 3500), has one that knows fewer
+ *  advances than the person settle as near as 2, above Chieftain. On to start with, as Civilization's is.
+ */
+exports.CROWDING_KEEPS_CITY_SPACING = 'civ2-enhanced:crowding-keeps-city-spacing';
+/**
+ * A city of size 1 that finishing Settlers or Engineers would remove waits until it is size 2 to complete them. The
+ *  player's only city isn't held, as the original has it keep its citizen. A rule added to Civilization II's, so nothing
+ *  to supersede. On to start with, as Civilization's is.
+ */
+exports.SETTLERS_WAIT_FOR_SIZE_TWO = 'civ2-enhanced:settlers-wait-for-size-two';
+/**
+ * A city stops building what an advance has made obsolete, what a Wonder now stands in for, or what needs an improvement
+ *  the city has lost, and its player chooses again, keeping the shields. Rules added to Civilization II's, so nothing to
+ *  supersede. On to start with, as Civilization's is.
+ */
+exports.OBSOLETE_BUILDS = 'civ2-enhanced:obsolete-builds';
+/**
+ * A captured city stops building what it was, and its new owner chooses. Takes the place of `civ2-city`'s rule, which
+ *  keeps the item. On to start with, as Civilization's is.
+ */
+exports.CAPTURED_CITY_BUILD = 'civ2-enhanced:captured-city-build';
+/**
+ * Only a coastal city builds the Colossus, the Lighthouse, Magellan's Expedition or Darwin's Voyage. The original asks a
+ *  Wonder's city for nothing (`civ_can_build_wonder`), so the rules are added and supersede nothing. On to start with, as
+ *  Civilization's is.
+ */
+exports.COASTAL_WONDERS = 'civ2-enhanced:coastal-wonders';
+/**
+ * A barbarian leader killed in any way by a civilization pays it his ransom. Takes the place of `civ2-barbarians`' rule,
+ *  which, as the original, pays only when the leader is the unit that defends and loses. On to start with, as
+ *  Civilization's is.
+ */
+exports.BARBARIAN_LEADER_RANSOM = 'civ2-enhanced:barbarian-leader-ransom';
+/**
+ * A unit next to another player's empty city meets the city's owner, so the two may talk before it is taken. A rule added
+ *  to `civ2-diplomacy`'s meetings, so nothing to supersede. On to start with, as Civilization's is.
+ */
+exports.TALKS_BEFORE_AN_EMPTY_CITY = 'civ2-enhanced:talks-before-an-empty-city';
 //# sourceMappingURL=RuleSets.js.map

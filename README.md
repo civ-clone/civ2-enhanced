@@ -44,6 +44,12 @@ the original reviews its relations only with the human.
   (`ProposalAvailable`) offers the person war, in the favours menu, only on a civilization the person is in contact
   with. It takes the place of `civ2-diplomacy:proposal/available/join-war`, which, as the original, offers war on every
   other civilization, met or not (civ-clone/web-renderer#1085). A war a computer player asks for is untouched.
+- `civ2-enhanced:talks-before-an-empty-city` (`TALKS_BEFORE_AN_EMPTY_CITY`), on to start with:
+  `civ2-enhanced:unit/meets/owner-of-empty-city` (`Meets`) has any unit next to another player's city with no units in
+  it, a ship or an aircraft too, meet the city's owner, so the two may talk before the city can be taken. Only when a
+  person plays one of the two, never the barbarians, and not while a ceasefire, peace or an alliance holds. How often
+  they may talk is still `civ2-diplomacy`'s to say. A rule added, so it supersedes nothing. The original has a land unit
+  meet the owner of an empty city only when the two have never been in contact; `civ2-diplomacy` has only units meet.
 
 ## Fixed research costs
 
@@ -104,10 +110,55 @@ Along the computer players' own choices it costs about 1.04 times. A civilizatio
 fiftieth advance, so that age carries about three fifths of the cost: a slide as steep as Civilization's, to 3, would
 make the whole about 2.3 times as dear, and one whose mean over the advances of each epoch is 1 about 1.3 times.
 
+## Cities' builds
+
+All on to start with, as civ1-enhanced's of the same names are.
+
+- `civ2-enhanced:settlers-wait-for-size-two` (`SETTLERS_WAIT_FOR_SIZE_TWO`):
+  `civ2-enhanced:city/hold/settlers-until-size-two` (`Hold`) has a city of size 1 wait until it is size 2 to complete
+  Settlers or Engineers, keeping its shields, rather than be removed. The player's only city isn't held, as Civilization
+  II has it build them and keep its citizen. Supersedes nothing. The original asks a person first, and waits on
+  Chieftain; `civ2-unit` does neither.
+- `civ2-enhanced:obsolete-builds` (`OBSOLETE_BUILDS`): a city stops building what something that has just happened makes
+  it unable to, and only for that reason, keeping its shields, and its player chooses again (`lib/refusedBuilds`).
+  Supersedes nothing.
+  - `civ2-enhanced:research/complete/drop-obsolete-builds`: what its player's discovery makes obsolete, by the
+    `obsoletedBy` entries that name the advance or `civ2-unit`'s `outclassed-*` rules. The original completes such a unit
+    as the one that replaced it; `civ2-unit` completes it as it is.
+  - `civ2-enhanced:city/building-complete/drop-excluded-builds` and `civ2-enhanced:city/captured/drop-excluded-builds`:
+    what a Wonder its player has just built or captured stands in for (a Granary with the Pyramids), by the `excludedBy`
+    entries and `civ2-city-improvement`'s `wonderExclusions`. The original completes it for nothing.
+  - `civ2-enhanced:city-improvement/sold/drop-builds-needing-it`,
+    `civ2-enhanced:unit/city-sabotaged/drop-builds-needing-it` and
+    `civ2-enhanced:city/process-yield/drop-builds-needing-lost`: what needs an improvement the city has lost (a Bank
+    without its Marketplace), by the `requires` entries that name it.
+- `civ2-enhanced:captured-city-build` (`CAPTURED_CITY_BUILD`): `civ2-enhanced:city/captured/clear-build` clears what a
+  captured city was building, whoever takes it, and its new owner chooses. Supersedes
+  `civ2-city:city/captured/keep-build`, in whose place it runs. The original has a computer player choose again too, and
+  leaves a person with an item they can build.
+- `civ2-enhanced:coastal-wonders` (`COASTAL_WONDERS`): `civ2-enhanced:city/build/coastal/<Wonder>` has only a coastal
+  city, as a Harbour needs, build the Colossus, the Lighthouse, Magellan's Expedition or Darwin's Voyage. Each has an
+  entry in the game's `requirements` (`Requirements.ts`) for the Civilopedia. Supersedes nothing: the original asks a
+  Wonder's city for nothing. A city already building one inland finishes it.
+
+## Computer players
+
+- `civ2-enhanced:crowding-keeps-city-spacing` (`CROWDING_KEEPS_CITY_SPACING`), on to start with: a computer player that
+  knows fewer advances than a person settles no nearer than 4 tiles to that person's city
+  (`simple-ai-client:player/settles-here/person-ahead-spaced`, simple-ai-client's own, registered here). Supersedes
+  `simple-ai-client:player/settles-here/person-ahead`, which, as the original above Chieftain, has it settle as near
+  as 2.
+
 ## Barbarians
 
-Both off to start with, each superseding a `civ2-barbarians` rule (by the ids in its `RuleIds`) and registered where
-that rule runs. Without `civ2-barbarians` loaded they are only orphans.
+- `civ2-enhanced:barbarian-leader-ransom` (`BARBARIAN_LEADER_RANSOM`), on to start with:
+  `civ2-enhanced:unit/destroyed/ransom` pays a civilization the ransom of a barbarian leader it kills in any way, so one
+  killed in a stack that another unit defended pays too. Supersedes `civ2-barbarians:unit/defeated/ransom`, which, as
+  the original, pays only when the leader is the unit that defends and loses. The gold is the same: 50 for each level of
+  barbarian activity.
+
+The other two are off to start with, each superseding a `civ2-barbarians` rule (by the ids in its `RuleIds`) and
+registered where that rule runs. Without `civ2-barbarians` loaded they are only orphans.
 
 - `civ2-enhanced:barbarian-uprisings` (`BARBARIAN_UPRISINGS`): `civ2-enhanced:turn/start/land-uprising` runs the turn's
   land uprising with `civ2-barbarians`' `landUprising` and three corrections: the square's offset east runs −12 to 12

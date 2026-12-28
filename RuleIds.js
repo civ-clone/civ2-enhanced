@@ -1,7 +1,7 @@
 "use strict";
 // The ids of this package's rules that another package is expected to name: a host that switches or describes them.
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.DEFENDER_PROMOTION_SHARE_RULE = exports.WAR_MENU_MET_RULE = exports.NO_REPEAT_RULE = exports.NO_FIRST_BUILD_RULE = exports.COMPUTER_LAUNCH_WAIT_RULE = exports.POLLUTION_SCORE_RULE = exports.BARBARIAN_CITY_BUILD_RULE = exports.UPRISING_RULE = exports.RATE_MULTIPLIER_BY_AGE_RULE = exports.AGE_REACHED_RULE = exports.REACH_AGE_RULE = exports.AGES_SETTLED_RULE = exports.AGES_JOINED_RULE = exports.AGE_BY_EPOCH_RULE = exports.TIERED_COST_RULE = exports.TREATY_BREAKING_RULE = exports.BORDER_INTRUDERS_RULE = exports.ATTITUDE_DRIFT_RULE = void 0;
+exports.TALKS_BEFORE_AN_EMPTY_CITY_RULE = exports.RANSOM_RULE = exports.COASTAL_WONDER_RULES = exports.CLEAR_CAPTURED_BUILD_RULE = exports.DROP_BUILDS_NEEDING_UNSUPPORTED_RULE = exports.DROP_BUILDS_NEEDING_SABOTAGED_RULE = exports.DROP_BUILDS_NEEDING_SOLD_RULE = exports.DROP_EXCLUDED_BUILDS_CAPTURED_RULE = exports.DROP_EXCLUDED_BUILDS_COMPLETE_RULE = exports.DROP_OBSOLETE_BUILDS_RULE = exports.SETTLERS_WAIT_RULE = exports.DEFENDER_PROMOTION_SHARE_RULE = exports.WAR_MENU_MET_RULE = exports.NO_REPEAT_RULE = exports.NO_FIRST_BUILD_RULE = exports.COMPUTER_LAUNCH_WAIT_RULE = exports.POLLUTION_SCORE_RULE = exports.BARBARIAN_CITY_BUILD_RULE = exports.UPRISING_RULE = exports.RATE_MULTIPLIER_BY_AGE_RULE = exports.AGE_REACHED_RULE = exports.REACH_AGE_RULE = exports.AGES_SETTLED_RULE = exports.AGES_JOINED_RULE = exports.AGE_BY_EPOCH_RULE = exports.TIERED_COST_RULE = exports.TREATY_BREAKING_RULE = exports.BORDER_INTRUDERS_RULE = exports.ATTITUDE_DRIFT_RULE = void 0;
 /** A computer player's attitude drifts each turn from 0. */
 exports.ATTITUDE_DRIFT_RULE = 'civ2-enhanced:player/turn-start/attitude-drift';
 /** A computer player counts every square its borders are intruded on. */
@@ -42,4 +42,31 @@ exports.WAR_MENU_MET_RULE = 'civ2-enhanced:proposal/available/join-war';
  *  `Veteran` is the only promotion, as it is without an add-on, it answers as Civilization II does.
  */
 exports.DEFENDER_PROMOTION_SHARE_RULE = 'civ2-enhanced:unit/defender-rank/promotion-share';
+/** A city of size 1 that Settlers or Engineers would remove doesn't complete them. */
+exports.SETTLERS_WAIT_RULE = 'civ2-enhanced:city/hold/settlers-until-size-two';
+/** A discovery drops the builds it makes obsolete. */
+exports.DROP_OBSOLETE_BUILDS_RULE = 'civ2-enhanced:research/complete/drop-obsolete-builds';
+/** A Wonder or improvement completed drops the builds it stands in for. */
+exports.DROP_EXCLUDED_BUILDS_COMPLETE_RULE = 'civ2-enhanced:city/building-complete/drop-excluded-builds';
+/** A Wonder captured drops its captor's builds it stands in for. */
+exports.DROP_EXCLUDED_BUILDS_CAPTURED_RULE = 'civ2-enhanced:city/captured/drop-excluded-builds';
+/** An improvement sold drops the build that needs it. */
+exports.DROP_BUILDS_NEEDING_SOLD_RULE = 'civ2-enhanced:city-improvement/sold/drop-builds-needing-it';
+/** An improvement sabotaged drops the build that needs it. */
+exports.DROP_BUILDS_NEEDING_SABOTAGED_RULE = 'civ2-enhanced:unit/city-sabotaged/drop-builds-needing-it';
+/** An improvement lost for want of its upkeep drops the build that needs it. */
+exports.DROP_BUILDS_NEEDING_UNSUPPORTED_RULE = 'civ2-enhanced:city/process-yield/drop-builds-needing-lost';
+/** A captured city's build is cleared. */
+exports.CLEAR_CAPTURED_BUILD_RULE = 'civ2-enhanced:city/captured/clear-build';
+/** Each Wonder of the sea is built only in a coastal city. */
+exports.COASTAL_WONDER_RULES = {
+    Colossus: 'civ2-enhanced:city/build/coastal/Colossus',
+    Lighthouse: 'civ2-enhanced:city/build/coastal/Lighthouse',
+    MagellansExpedition: 'civ2-enhanced:city/build/coastal/MagellansExpedition',
+    DarwinsVoyage: 'civ2-enhanced:city/build/coastal/DarwinsVoyage',
+};
+/** A barbarian leader killed by a civilization pays it his ransom, whoever defended. */
+exports.RANSOM_RULE = 'civ2-enhanced:unit/destroyed/ransom';
+/** A unit beside another player's empty city meets its owner. */
+exports.TALKS_BEFORE_AN_EMPTY_CITY_RULE = 'civ2-enhanced:unit/meets/owner-of-empty-city';
 //# sourceMappingURL=RuleIds.js.map

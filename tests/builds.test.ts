@@ -1,0 +1,457 @@
+import {
+  Bank,
+  Library,
+  Granary,
+  Marketplace,
+  PowerPlant,
+  Factory,
+} from '@civ-clone/civ2-city-improvement/CityImprovements';
+import {
+  CAPTURED_CITY_BUILD,
+  COASTAL_WONDERS,
+  ENHANCED,
+  OBSOLETE_BUILDS,
+  SETTLERS_WAIT_FOR_SIZE_TWO,
+} from '../RuleSets';
+import {
+  Chivalry,
+  Feudalism,
+  Monotheism,
+  Pottery,
+} from '@civ-clone/civ2-science/Advances';
+import { COASTAL_WONDER_RULES, SETTLERS_WAIT_RULE } from '../RuleIds';
+import {
+  Colossus,
+  DarwinsVoyage,
+  HooverDam,
+  Lighthouse,
+  MagellansExpedition,
+  Pyramids,
+} from '@civ-clone/civ2-wonder/Wonders';
+import {
+  Elephant,
+  Engineer,
+  Settlers,
+  Warrior,
+} from '@civ-clone/civ2-unit/Units';
+import { setUp } from './lib/game';
+import Advance from '@civ-clone/core-science/Advance';
+import City from '@civ-clone/core-city/City';
+import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
+import CitySabotaged from '@civ-clone/base-unit-action-industrial-sabotage/Rules/CitySabotaged';
+import Effect from '@civ-clone/core-rule/Effect';
+import Player from '@civ-clone/core-player/Player';
+import ProcessYield from '@civ-clone/core-city/Rules/ProcessYield';
+import Sold from '@civ-clone/core-treasury/Rules/Sold';
+import Wonder from '@civ-clone/core-wonder/Wonder';
+import { Suite } from 'mocha';
+import { expect } from 'chai';
+
+type Setting = Awaited<ReturnType<typeof setUp>>;
+
+const learn = (
+    { game }: Setting,
+    player: Player,
+    ...Advances: (typeof Advance)[]
+  ): void =>
+    Advances.forEach((Learnt) =>
+      game.playerResearch.getByPlayer(player).addAdvance(Learnt)
+    ),
+  // Learns the advances `Item` needs, and has `city` build it.
+  begin = (setting: Setting, city: City, Item: unknown): void => {
+    learn(setting, city.player(), ...advancesFor(setting, Item));
+    setting.start(city, Item);
+  },
+  advancesFor = ({ game }: Setting, Item: unknown): (typeof Advance)[] =>
+    game.requirements
+      .for(Item as never, 'requires')
+      .flatMap((entry) => entry.targets)
+      .filter((target): target is typeof Advance =>
+        Object.prototype.isPrototypeOf.call(Advance, target)
+      ),
+  // Finishes what `city` is building, as its shields come in.
+  finish = ({ build }: Setting, city: City): unknown => {
+    build(city).add(build(city).remaining());
+
+    return build(city).check();
+  };
+
+describe('settlers wait for size two', function (this: Suite): void {
+  this.timeout(20000);
+
+  const sizeOne = async (on: boolean, Item: unknown = Settlers) => {
+    const setting = await setUp(SETTLERS_WAIT_FOR_SIZE_TWO, on),
+      player = setting.player(),
+      city = (setting.city(player, [5, 5]), setting.city(player, [5, 10], 1));
+
+    begin(setting, city, Item);
+
+    return { ...setting, setting, city };
+  };
+
+  [Settlers, Engineer].forEach((Item) =>
+    it(`holds ${Item.name} in a city of size 1 until it is size 2, keeping its shields, where Civilization II removes the city`, async (): Promise<void> => {
+      const held = await sizeOne(true, Item);
+
+      expect(held.build(held.city).held()).eql([SETTLERS_WAIT_RULE]);
+      expect(finish(held.setting, held.city)).null;
+      expect(held.city.destroyed()).false;
+      expect(held.building(held.city)).equal(Item);
+      expect(held.build(held.city).progress().value()).greaterThan(0);
+
+      held.game.cityGrowth.getByCity(held.city).grow();
+
+      expect(held.build(held.city).held()).eql([]);
+      expect(held.build(held.city).check()).not.null;
+      expect(held.city.destroyed()).false;
+      expect(held.game.cityGrowth.getByCity(held.city).size()).equal(1);
+
+      const original = await sizeOne(false, Item);
+
+      expect(original.build(original.city).held()).eql([]);
+      expect(finish(original.setting, original.city)).not.null;
+      expect(original.city.destroyed()).true;
+    })
+  );
+
+  it('holds nothing else, nor Settlers in the only city, which keeps its citizen', async (): Promise<void> => {
+    const { setting, city, build, start } = await sizeOne(true);
+
+    build(city).cancel();
+    start(city, Warrior);
+
+    expect(build(city).held()).eql([]);
+
+    const alone = await setUp(),
+      only = alone.city(alone.player(), [5, 5], 1);
+
+    alone.start(only, Settlers);
+
+    expect(finish(alone, only)).not.null;
+    expect(only.destroyed()).false;
+    expect(alone.game.cityGrowth.getByCity(only).size()).equal(1);
+    expect(setting).not.equal(alone);
+  });
+});
+
+describe('obsolete builds', function (this: Suite): void {
+  this.timeout(20000);
+
+  // What a city is left building once `then` has happened, and its shields.
+  const after = async (
+    Item: unknown,
+    then: (setting: Setting, player: Player, city: City) => void,
+    {
+      on = true,
+      person = true,
+      has = [],
+    }: {
+      on?: boolean;
+      person?: boolean;
+      has?: (typeof CityImprovement)[];
+    } = {}
+  ) => {
+    const setting = await setUp(OBSOLETE_BUILDS, on),
+      player = setting.player(person),
+      city = setting.city(player, [5, 5]);
+
+    setting.improve(city, ...has);
+    begin(setting, city, Item);
+    setting.build(city).add(5);
+
+    then(setting, player, city);
+
+    return {
+      building: setting.building(city),
+      shields: setting.build(city).progress().value(),
+      cleared: setting.build(city).cleared()?.reason ?? null,
+    };
+  };
+
+  it('stops a unit its player’s discovery makes obsolete, keeping the shields, where civ2-unit goes on', async (): Promise<void> => {
+    const discover = (setting: Setting, player: Player): void =>
+      learn(setting, player, Feudalism);
+
+    expect(await after(Warrior, discover)).eql({
+      building: null,
+      shields: 5,
+      cleared: 'unavailable',
+    });
+    expect((await after(Warrior, discover, { on: false })).building).equal(
+      Warrior
+    );
+  });
+
+  it('leaves what another player’s discovery makes obsolete, and what a discovery doesn’t', async (): Promise<void> => {
+    expect(
+      (
+        await after(Warrior, (setting) =>
+          learn(setting, setting.player(), Feudalism)
+        )
+      ).building
+    ).equal(Warrior);
+    expect(
+      (
+        await after(Warrior, (setting, player) =>
+          learn(setting, player, Pottery)
+        )
+      ).building
+    ).equal(Warrior);
+  });
+
+  it('stops a unit civ2-unit’s own rules say an advance has outclassed: Elephants once Chivalry is known', async (): Promise<void> => {
+    const discover = (setting: Setting, player: Player): void =>
+      learn(setting, player, Chivalry);
+
+    expect((await after(Elephant, discover)).building).null;
+    expect((await after(Elephant, discover, { on: false })).building).equal(
+      Elephant
+    );
+  });
+
+  it('stops a computer player’s mounted unit a better one replaces, but not a person’s', async (): Promise<void> => {
+    // Crusaders (5, 1) outclass Elephants (4, 1), which Monotheism makes obsolete for everyone, so the obsolescence is
+    //  switched off to see the computer player's rule alone.
+    const discover = (setting: Setting, player: Player): void => {
+      setting.game.rules
+        .getById('civ2-unit:city/build/obsolete/Elephant')!
+        .disable();
+      learn(setting, player, Monotheism);
+    };
+
+    expect((await after(Elephant, discover, { person: false })).building).null;
+    expect((await after(Elephant, discover)).building).equal(Elephant);
+  });
+
+  // `player` gains `WonderType` in another city of theirs, as a build completed there.
+  const completes =
+    (WonderType: typeof Wonder) =>
+    (setting: Setting, player: Player): void => {
+      const other = setting.city(player, [5, 10]);
+
+      begin(setting, other, WonderType);
+      finish(setting, other);
+
+      expect(setting.game.wonders.getByCity(other).length).equal(1);
+    };
+
+  it('stops the improvements a Wonder its player completes stands in for: a Granary with the Pyramids, a Power Plant with the Hoover Dam', async (): Promise<void> => {
+    const pyramids = completes(Pyramids);
+
+    expect((await after(Granary, pyramids)).building).null;
+    expect((await after(Granary, pyramids, { on: false })).building).equal(
+      Granary
+    );
+    expect(
+      (await after(PowerPlant, completes(HooverDam), { has: [Factory] }))
+        .building
+    ).null;
+  });
+
+  it('leaves another player’s build, and one the Wonder doesn’t stand in for', async (): Promise<void> => {
+    const pyramids = completes(Pyramids);
+
+    expect(
+      (await after(Granary, (setting) => pyramids(setting, setting.player())))
+        .building
+    ).equal(Granary);
+    expect((await after(Warrior, pyramids)).building).equal(Warrior);
+  });
+
+  it('stops them when the Wonder is captured, too', async (): Promise<void> => {
+    const capture = (setting: Setting, player: Player): void => {
+      const loser = setting.player(),
+        city = setting.city(loser, [5, 10]);
+
+      setting.city(loser, [9, 10]);
+      begin(setting, city, Pyramids);
+      finish(setting, city);
+
+      city.capture(player);
+      expect(setting.game.wonders.getByCity(city).length).equal(1);
+    };
+
+    expect((await after(Granary, capture)).building).null;
+    expect((await after(Granary, capture, { on: false })).building).equal(
+      Granary
+    );
+  });
+
+  (
+    [
+      [
+        'sold',
+        ({ game }, market) => {
+          game.cityImprovements.unregister(market);
+          game.rules.process(Sold, market, null as never);
+        },
+      ],
+      [
+        'sabotaged',
+        ({ game }, market) => {
+          game.rules.register(
+            new CitySabotaged(
+              new Effect((): void => game.cityImprovements.unregister(market))
+            )
+          );
+          game.rules
+            .get(CitySabotaged)
+            .filter((rule) => rule.id()?.includes('sabotage') === true)
+            .filter((rule) => rule.id()!.startsWith('civ2-unit'))
+            .forEach((rule) => rule.disable());
+          game.rules.process(CitySabotaged, null as never, market.city());
+        },
+      ],
+      [
+        'not paid for',
+        ({ game }, market) => {
+          game.rules
+            .get(ProcessYield)
+            .filter((rule) => !rule.id()?.startsWith('civ2-enhanced'))
+            .forEach((rule) => rule.disable());
+          game.rules.register(
+            new ProcessYield(
+              new Effect((): void => game.cityImprovements.unregister(market))
+            )
+          );
+          game.rules.process(ProcessYield, null as never, market.city(), []);
+        },
+      ],
+    ] as [string, (setting: Setting, market: CityImprovement) => void][]
+  ).forEach(([how, lose]) =>
+    it(`stops a Bank once its city’s Marketplace is ${how}`, async (): Promise<void> => {
+      const lost = (setting: Setting, player: Player, city: City): void => {
+          const [market] = setting.game.cityImprovements
+            .getByCity(city)
+            .filter((improvement) => improvement instanceof Marketplace);
+
+          lose(setting, market);
+        },
+        options = { has: [Marketplace] };
+
+      expect((await after(Bank, lost, options)).building).null;
+      expect(
+        (await after(Bank, lost, { ...options, on: false })).building
+      ).equal(Bank);
+      expect((await after(Library, lost, options)).building).equal(Library);
+    })
+  );
+});
+
+describe('captured city build', function (this: Suite): void {
+  this.timeout(20000);
+
+  const capture = async (on: boolean, person: boolean) => {
+    const setting = await setUp(CAPTURED_CITY_BUILD, on),
+      loser = setting.player(),
+      captor = setting.player(person),
+      city = setting.city(loser, [5, 5]),
+      seen: unknown[] = [];
+
+    setting.city(loser, [5, 10]);
+    setting.start(city, Warrior);
+    setting.build(city).add(5);
+    setting.build(city).setAuto(true);
+    setting.game.engine.on('city:captured', (captured: City): void => {
+      seen.push(setting.building(captured));
+    });
+
+    city.capture(captor);
+
+    return {
+      building: setting.building(city),
+      cleared: setting.build(city).cleared()?.reason ?? null,
+      auto: setting.build(city).auto(),
+      shields: setting.build(city).progress().value(),
+      seen,
+    };
+  };
+
+  [true, false].forEach((person) =>
+    it(`clears what the city was building for ${
+      person ? 'a person' : 'a computer player'
+    }, who chooses, where civ2-city keeps it`, async (): Promise<void> => {
+      expect(await capture(true, person)).eql({
+        building: null,
+        cleared: 'captured',
+        auto: false,
+        shields: 0,
+        // Already cleared as listeners are told of the capture.
+        seen: [null],
+      });
+
+      const original = await capture(false, person);
+
+      expect(original.building).equal(Warrior);
+      expect(original.shields).equal(0);
+    })
+  );
+});
+
+describe('coastal Wonders', function (this: Suite): void {
+  this.timeout(20000);
+
+  const wonders: [typeof Wonder, string][] = [
+      [Colossus, COASTAL_WONDER_RULES.Colossus],
+      [Lighthouse, COASTAL_WONDER_RULES.Lighthouse],
+      [MagellansExpedition, COASTAL_WONDER_RULES.MagellansExpedition],
+      [DarwinsVoyage, COASTAL_WONDER_RULES.DarwinsVoyage],
+    ],
+    cities = async (on: boolean) => {
+      const setting = await setUp(COASTAL_WONDERS, on),
+        player = setting.player();
+
+      learn(
+        setting,
+        player,
+        ...[Pyramids, ...wonders.map(([WonderType]) => WonderType)].flatMap(
+          (WonderType) => advancesFor(setting, WonderType)
+        )
+      );
+
+      return {
+        ...setting,
+        setting,
+        player,
+        inland: setting.city(player, [5, 5]),
+        coastal: setting.city(player, [11, 10]),
+      };
+    };
+
+  wonders.forEach(([WonderType, id]) =>
+    it(`builds ${WonderType.name} only in a coastal city, and says why, where the original builds it anywhere`, async (): Promise<void> => {
+      const { game, build, inland, coastal } = await cities(true),
+        refusal = build(inland)
+          .unavailable()
+          .find(({ item }) => (item as unknown) === WonderType);
+
+      expect(build(coastal).getAvailable(WonderType as never)).not.undefined;
+      expect(build(inland).getAvailable(WonderType as never)).undefined;
+      expect(refusal!.refusedBy).eql([id]);
+      expect(
+        game.requirements
+          .for(WonderType, 'requires')
+          .filter((entry) => entry.id === id).length
+      ).equal(1);
+
+      const original = await cities(false);
+
+      expect(original.build(original.inland).getAvailable(WonderType as never))
+        .not.undefined;
+    })
+  );
+
+  it('leaves the Pyramids to any city, and lets a Wonder already under way inland be finished', async (): Promise<void> => {
+    const { game, setting, player, build, inland, start } = await cities(true);
+
+    expect(build(inland).getAvailable(Pyramids as never)).not.undefined;
+
+    // As in a game saved before the set.
+    game.ruleSets.set(COASTAL_WONDERS, false);
+    start(inland, Lighthouse);
+    game.ruleSets.set(ENHANCED, true);
+    learn(setting, player, Feudalism);
+
+    expect(finish(setting, inland)).instanceOf(Lighthouse);
+  });
+});
