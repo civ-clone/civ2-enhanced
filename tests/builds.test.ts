@@ -29,9 +29,11 @@ import {
   Pyramids,
 } from '@civ-clone/civ2-wonder/Wonders';
 import {
+  Diplomat,
   Elephant,
   Engineer,
   Settlers,
+  Swordman,
   Warrior,
 } from '@civ-clone/civ2-unit/Units';
 import { setUp } from './lib/game';
@@ -39,10 +41,13 @@ import Advance from '@civ-clone/core-science/Advance';
 import City from '@civ-clone/core-city/City';
 import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
 import CitySabotaged from '@civ-clone/base-unit-action-industrial-sabotage/Rules/CitySabotaged';
-import Effect from '@civ-clone/core-rule/Effect';
+import Barbarian from '@civ-clone/base-civilization-barbarian/Barbarian';
+import { CityImprovementMaintenanceGold } from '@civ-clone/civ2-treasury/Yields';
+import Gold from '@civ-clone/base-city-yield-gold/Gold';
 import Player from '@civ-clone/core-player/Player';
 import ProcessYield from '@civ-clone/core-city/Rules/ProcessYield';
-import Sold from '@civ-clone/core-treasury/Rules/Sold';
+import sellRules from '@civ-clone/civ2-treasury/Rules/CityImprovement/sell';
+import upkeepRules from '@civ-clone/civ2-treasury/Rules/City/process-yield';
 import Wonder from '@civ-clone/core-wonder/Wonder';
 import { Suite } from 'mocha';
 import { expect } from 'chai';
@@ -277,44 +282,45 @@ describe('obsolete builds', function (this: Suite): void {
     );
   });
 
+  // Each by the rules that take the improvement in play: civ2-treasury's sale and upkeep, and civ2-unit's sabotage.
   (
     [
       [
         'sold',
         ({ game }, market) => {
-          game.cityImprovements.unregister(market);
-          game.rules.process(Sold, market, null as never);
+          game.rules.register(
+            ...sellRules(game.rules, game.turn, game.pendingEffects)
+          );
+          game.playerTreasuries
+            .getByPlayerAndType(market.city().player(), Gold)
+            .sell(market);
         },
       ],
       [
         'sabotaged',
-        ({ game }, market) => {
-          game.rules.register(
-            new CitySabotaged(
-              new Effect((): void => game.cityImprovements.unregister(market))
-            )
+        ({ game, unit, player }, market) => {
+          game.rules.process(
+            CitySabotaged,
+            unit(Diplomat, player(), [6, 5]),
+            market.city(),
+            { chosenTarget: () => market } as never
           );
-          game.rules
-            .get(CitySabotaged)
-            .filter((rule) => rule.id()?.includes('sabotage') === true)
-            .filter((rule) => rule.id()!.startsWith('civ2-unit'))
-            .forEach((rule) => rule.disable());
-          game.rules.process(CitySabotaged, null as never, market.city());
         },
       ],
       [
         'not paid for',
         ({ game }, market) => {
-          game.rules
-            .get(ProcessYield)
-            .filter((rule) => !rule.id()?.startsWith('civ2-enhanced'))
-            .forEach((rule) => rule.disable());
+          const upkeep = new CityImprovementMaintenanceGold(1, market);
+
           game.rules.register(
-            new ProcessYield(
-              new Effect((): void => game.cityImprovements.unregister(market))
+            ...upkeepRules(
+              game.playerTreasuries,
+              game.rules,
+              game.cityImprovements,
+              game.engine
             )
           );
-          game.rules.process(ProcessYield, null as never, market.city(), []);
+          game.rules.process(ProcessYield, upkeep, market.city(), [upkeep]);
         },
       ],
     ] as [string, (setting: Setting, market: CityImprovement) => void][]
@@ -326,6 +332,9 @@ describe('obsolete builds', function (this: Suite): void {
             .filter((improvement) => improvement instanceof Marketplace);
 
           lose(setting, market);
+
+          expect(setting.game.cityImprovements.getByCity(city).includes(market))
+            .false;
         },
         options = { has: [Marketplace] };
 
@@ -386,6 +395,35 @@ describe('captured city build', function (this: Suite): void {
       expect(original.shields).equal(0);
     })
   );
+});
+
+describe('a city the barbarians capture', function (this: Suite): void {
+  this.timeout(20000);
+
+  it('stops the improvement it was building and may start only on a unit, where civ2-city has it go on', async (): Promise<void> => {
+    const captured = async (on: boolean) => {
+      const setting = await setUp(CAPTURED_CITY_BUILD, on),
+        loser = setting.player(),
+        barbarians = setting.player(false),
+        city = setting.city(loser, [5, 5]);
+
+      barbarians.setCivilization(new Barbarian());
+      setting.city(loser, [5, 10]);
+      begin(setting, city, Granary);
+      city.capture(barbarians);
+
+      return {
+        building: setting.building(city),
+        available: setting
+          .build(city)
+          .available()
+          .map((item): unknown => item.item()),
+      };
+    };
+
+    expect(await captured(true)).eql({ building: null, available: [Swordman] });
+    expect((await captured(false)).building).equal(Granary);
+  });
 });
 
 describe('coastal Wonders', function (this: Suite): void {

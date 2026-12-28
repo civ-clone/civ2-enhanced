@@ -119,9 +119,9 @@ All on to start with, as civ1-enhanced's of the same names are.
   Settlers or Engineers, keeping its shields, rather than be removed. The player's only city isn't held, as Civilization
   II has it build them and keep its citizen. Supersedes nothing. The original asks a person first, and waits on
   Chieftain; `civ2-unit` does neither.
-- `civ2-enhanced:obsolete-builds` (`OBSOLETE_BUILDS`): a city stops building what something that has just happened makes
-  it unable to, and only for that reason, keeping its shields, and its player chooses again (`lib/refusedBuilds`).
-  Supersedes nothing.
+- `civ2-enhanced:obsolete-builds` (`OBSOLETE_BUILDS`): a city stops building what it can no longer build for one of the
+  reasons below, keeping its shields, and its player chooses again (`lib/refusedBuilds`). A build refused for any other
+  reason is left alone. Supersedes nothing.
   - `civ2-enhanced:research/complete/drop-obsolete-builds`: what its player's discovery makes obsolete, by the
     `obsoletedBy` entries that name the advance or `civ2-unit`'s `outclassed-*` rules. The original completes such a unit
     as the one that replaced it; `civ2-unit` completes it as it is.
@@ -133,7 +133,8 @@ All on to start with, as civ1-enhanced's of the same names are.
     `civ2-enhanced:city/process-yield/drop-builds-needing-lost`: what needs an improvement the city has lost (a Bank
     without its Marketplace), by the `requires` entries that name it.
 - `civ2-enhanced:captured-city-build` (`CAPTURED_CITY_BUILD`): `civ2-enhanced:city/captured/clear-build` clears what a
-  captured city was building, whoever takes it, and its new owner chooses. Supersedes
+  captured city was building, whoever takes it, and its new owner chooses; the barbarians, whose cities build
+  only units, then start on one. Supersedes
   `civ2-city:city/captured/keep-build`, in whose place it runs. The original has a computer player choose again too, and
   leaves a person with an item they can build.
 - `civ2-enhanced:coastal-wonders` (`COASTAL_WONDERS`): `civ2-enhanced:city/build/coastal/<Wonder>` has only a coastal

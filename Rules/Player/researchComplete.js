@@ -8,7 +8,8 @@ const Effect_1 = require("@civ-clone/core-rule/Effect");
 /**
  * The start of the ids of civ2-unit's rules that refuse a unit an advance has outclassed, written by hand there and so
  *  named by no `obsoletedBy` entry: a weak defender once Gunpowder is known, a weak mounted attacker once Chivalry is,
- *  and, for a computer player, any unit a better one of its role replaces. Only a discovery makes them refuse anything.
+ *  and, for a computer player, any unit a better one of its role replaces. They are asked at every discovery, as only
+ *  a discovery makes them refuse what a city could build before.
  */
 const outclassed = /^civ2-unit:city\/build\/(outclassed-defender|outclassed-mounted|computer-outclassed)\//;
 /**

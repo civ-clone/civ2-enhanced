@@ -22,6 +22,10 @@ import { Warlord } from '@civ-clone/civ2-difficulty/Difficulties';
 import { Shield } from '@civ-clone/civ2-world/TerrainFeatures';
 import { Suite } from 'mocha';
 import { expect } from 'chai';
+import Terminate from '@civ-clone/core-diplomacy/Negotiation/Terminate';
+import { ChoiceMeta } from '@civ-clone/core-client/ChoiceMeta';
+import { canNegotiate } from '@civ-clone/simple-ai-client/lib/Diplomacy/negotiate';
+import { inContact } from '@civ-clone/civ2-diplomacy/lib/standing';
 import mayNegotiate from '@civ-clone/library-diplomacy/lib/mayNegotiate';
 import playersMet from '@civ-clone/library-diplomacy/lib/playersMet';
 import { setUp } from './lib/game';
@@ -186,6 +190,65 @@ describe('talks before an empty city', function (this: Suite): void {
     expect(await met({ treaty: Ceasefire })).false;
     expect(await met({ barbarian: true })).false;
   });
+});
+
+describe("a computer player's talks before an empty city", function (this: Suite): void {
+  this.timeout(20000);
+
+  [true, false].forEach((on) =>
+    it(`${
+      on ? 'opens' : "doesn't open"
+    } talks with a person it has never met, beside their empty city, which ${
+      on ? 'makes' : 'would make'
+    } their contact`, async (): Promise<void> => {
+      const { game, player, city, unit } = await setUp(
+          TALKS_BEFORE_AN_EMPTY_CITY,
+          on
+        ),
+        person = player(),
+        computer = player(false),
+        asked: string[] = [],
+        dependencies = {
+          clientRegistry: game.clients,
+          engine: game.engine,
+          interactionRegistry: game.interactions,
+          playerRegistry: game.players,
+          ruleRegistry: game.rules,
+          turn: game.turn,
+          unitRegistry: game.units,
+        } as never;
+
+      // The talks name the civilizations if a computer player is slow to answer.
+      [person, computer].forEach((of) =>
+        of.setCivilization({
+          sourceClass: () => ({ name: 'Civilization' }),
+        } as never)
+      );
+      Object.assign(game.clients.getByPlayer(person), {
+        chooseFromList: async (meta: ChoiceMeta<any>) => {
+          asked.push(meta.key());
+
+          // The person ends the talks as soon as they can, however they are asked.
+          const steps = meta.choices().map((choice: any) => choice.value());
+
+          return steps.find((step) => step instanceof Terminate) ?? steps[0];
+        },
+      });
+      city(person, [5, 5]);
+      city(computer, [5, 10]);
+
+      expect(inContact(dependencies, person, computer)).false;
+
+      await canNegotiate(
+        dependencies,
+        computer,
+        unit(Warrior, computer, [6, 5])
+      );
+
+      expect(asked.length > 0).equal(on);
+      expect(inContact(dependencies, person, computer)).equal(on);
+    })
+  );
 });
 
 describe('crowding keeps city spacing', function (this: Suite): void {
