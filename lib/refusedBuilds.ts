@@ -13,12 +13,12 @@ import Wonder from '@civ-clone/core-wonder/Wonder';
 import buildRulesFor from '@civ-clone/core-city-build/lib/buildRulesFor';
 
 // What `OBSOLETE_BUILDS`' rules share: each drops what a city is building where, once something has just happened, a
-//  `Build` rule of the kind it bears on refuses it (an advance makes it obsolete, a Wonder stands in for it, an improvement
-//  it needs is gone). One
-//  refused for any other reason is left alone, such as a Wonder of the sea begun inland before `COASTAL_WONDERS`. The
-//  reason is the id of the rule that refuses it, which an entry of the game's `requirements` shares, so an add-on's own
-//  entries count and a switched-off rule's don't. A build a city was captured with, kept while `CAPTURED_CITY_BUILD` is
-//  off, is dropped the same way if its new owner can't build it for one of these reasons.
+//  `Build` rule of the kind it bears on refuses it (an advance makes it obsolete, a Wonder stands in for it, an
+//  improvement it needs is gone). One refused for any other reason is left alone, such as a Wonder of the sea begun
+//  inland before `COASTAL_WONDERS`. The reason is the id of the rule that refuses it, which an entry of the game's
+//  `requirements` shares, so an add-on's own entries count and a switched-off rule's don't. A build a city was captured
+//  with, kept while `CAPTURED_CITY_BUILD` is off, is dropped the same way if its new owner can't build it for one of
+//  these reasons.
 
 /** The game slots these rules read. */
 export type RefusedBuildsGame = Pick<

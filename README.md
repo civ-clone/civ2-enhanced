@@ -134,9 +134,8 @@ All on to start with, as civ1-enhanced's of the same names are.
     without its Marketplace), by the `requires` entries that name it.
 - `civ2-enhanced:captured-city-build` (`CAPTURED_CITY_BUILD`): `civ2-enhanced:city/captured/clear-build` clears what a
   captured city was building, whoever takes it, and its new owner chooses; the barbarians, whose cities build
-  only units, then start on one. Supersedes
-  `civ2-city:city/captured/keep-build`, in whose place it runs. The original has a computer player choose again too, and
-  leaves a person with an item they can build.
+  only units, then start on one. Supersedes `civ2-city:city/captured/keep-build`, in whose place it runs. The original
+  has a computer player choose again too, and leaves a person with an item they can build.
 - `civ2-enhanced:coastal-wonders` (`COASTAL_WONDERS`): `civ2-enhanced:city/build/coastal/<Wonder>` has only a coastal
   city, as a Harbour needs, build the Colossus, the Lighthouse, Magellan's Expedition or Darwin's Voyage. Each has an
   entry in the game's `requirements` (`Requirements.ts`) for the Civilopedia. Supersedes nothing: the original asks a
@@ -145,7 +144,7 @@ All on to start with, as civ1-enhanced's of the same names are.
 ## Computer players
 
 - `civ2-enhanced:crowding-keeps-city-spacing` (`CROWDING_KEEPS_CITY_SPACING`), on to start with: a computer player that
-  knows fewer advances than a person settles no nearer than 4 tiles to that person's city
+  knows fewer advances than a person settles near that person's cities, but no nearer than 4 tiles to any city
   (`simple-ai-client:player/settles-here/person-ahead-spaced`, simple-ai-client's own, registered here). Supersedes
   `simple-ai-client:player/settles-here/person-ahead`, which, as the original above Chieftain, has it settle as near
   as 2.
