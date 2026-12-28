@@ -142,7 +142,7 @@ exports.POLLUTION_IN_EVERY_CITY = 'civ2-enhanced:pollution-in-every-city';
 /**
  * An empire that loses its capital to someone weaker splits, a person's too, where the original splits only a computer
  * player's, and against another computer player goes by the weakest person's rank, not the captor's. Takes the place of
- * two of civ2-player's rules while it is on. On to start with.
+ * three of civ2-player's rules while it is on, and never lets the rebels take the last city. On to start with.
  */
 exports.CIVIL_WAR_BY_CAPTOR = 'civ2-enhanced:civil-war-by-captor';
 /**

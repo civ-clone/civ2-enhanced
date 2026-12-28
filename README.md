@@ -163,11 +163,12 @@ player differently from a person.
   nothing. A computer player's Nuclear Plant still
   never melts down, as in civ1-enhanced.
 - `civ2-enhanced:civil-war-by-captor` (`CIVIL_WAR_BY_CAPTOR`): `civ2-enhanced:city/captured/civil-war/outranks-captor`
-  (`CivilWar`) splits any empire of more than 4 cities, a person's too, that loses its capital to someone it outranks by
-  power, or to the barbarians, and `civ2-enhanced:civil-war/rebel-cities/leaving-one` (`RebelCities`) always leaves the
-  loser the city nearest its capital. Supersedes `civ2-player`'s `…/civil-war/computer`, `…/civil-war/weaker` and
-  `civil-war/rebel-cities`: the original splits only a computer player's, goes by the weakest person's rank unless a
-  person took the capital, and can give the rebels every city left.
+  (`CivilWar`) splits any empire of more than 4 cities, a person's too, that loses its capital to someone it outranks
+  by power, or to the barbarians, and `civ2-enhanced:civil-war/rebel-cities/leaving-one` (`RebelCities`) never takes
+  the loser's last city: if all would go, the one nearest the capital stays. Supersedes `civ2-player`'s
+  `…/civil-war/computer`, `…/civil-war/weaker` and `civil-war/rebel-cities`: the original splits only a computer
+  player's, goes by the weakest person's rank unless a person took the capital, and can give the rebels every city
+  left.
 - `civ2-enhanced:contact-by-any-unit` (`CONTACT_BY_ANY_UNIT`): `civ2-enhanced:unit/makes-contact/any` (`MakesContact`)
   has any unit make first contact with the owners of the units and cities beside it, an empty city's too. Supersedes
   nothing: `civ2-diplomacy` asks it besides its own meetings, which are of units only, and between two computer players

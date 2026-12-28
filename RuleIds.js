@@ -75,8 +75,9 @@ exports.TALKS_BEFORE_AN_EMPTY_CITY_RULE = 'civ2-enhanced:unit/meets/owner-of-emp
 exports.EVERYONE_PAYS_UPKEEP_RULE = 'civ2-enhanced:player/pays-upkeep/everyone';
 /** Everyone's cities pollute. */
 exports.EVERYONE_POLLUTES_RULE = 'civ2-enhanced:player/pollutes/everyone';
-/** An empire splits when it outranks whoever took its capital. */
+/** The rebels never take their empire's last city: if all would go, the one nearest the capital stays. */
 exports.CIVIL_WAR_LEAVES_A_CITY_RULE = 'civ2-enhanced:civil-war/rebel-cities/leaving-one';
+/** An empire splits when it outranks whoever took its capital. */
 exports.CIVIL_WAR_OUTRANKS_CAPTOR_RULE = 'civ2-enhanced:city/captured/civil-war/outranks-captor';
 /** An uprising may gather near anyone's city. */
 exports.ANY_CITY_MAY_RISE_RULE = 'civ2-enhanced:city/may-rise/anyone';
