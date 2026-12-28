@@ -1,4 +1,5 @@
 import {
+  CONTACT_BY_ANY_UNIT,
   BARBARIAN_LEADER_RANSOM,
   CROWDING_KEEPS_CITY_SPACING,
   TALKS_BEFORE_AN_EMPTY_CITY,
@@ -237,6 +238,9 @@ describe("a computer player's talks before an empty city", function (this: Suite
           turn: game.turn,
           unitRegistry: game.units,
         } as never;
+
+      // Any unit makes contact beside a city with this on, talks or none.
+      game.ruleSets.set(CONTACT_BY_ANY_UNIT, false);
 
       // The talks name the civilizations if a computer player is slow to answer.
       [person, computer].forEach((of) =>

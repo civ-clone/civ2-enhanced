@@ -129,3 +129,41 @@ export declare const BARBARIAN_LEADER_RANSOM =
  */
 export declare const TALKS_BEFORE_AN_EMPTY_CITY =
   'civ2-enhanced:talks-before-an-empty-city';
+/**
+ * Computer players pay their city improvements' upkeep, where the original charges only a person. A rule added to
+ * civ2-city-improvement's, so nothing to supersede. On to start with.
+ */
+export declare const COMPUTER_PLAYERS_PAY_UPKEEP =
+  'civ2-enhanced:computer-players-pay-upkeep';
+/**
+ * Computer players' cities pollute, and their pollution counts in full toward global warming, where the original has
+ * only a person's pollute, and halves what lies around a computer player's city. A rule added to
+ * civ2-city-improvement's, so nothing to supersede. On to start with.
+ */
+export declare const POLLUTION_IN_EVERY_CITY =
+  'civ2-enhanced:pollution-in-every-city';
+/**
+ * An empire that loses its capital to someone weaker splits, a person's too, where the original splits only a computer
+ * player's, and against another computer player goes by the weakest person's rank, not the captor's. Takes the place of
+ * two of civ2-player's rules while it is on. On to start with.
+ */
+export declare const CIVIL_WAR_BY_CAPTOR = 'civ2-enhanced:civil-war-by-captor';
+/**
+ * An uprising may gather near any civilization's city, not only a person's. Apart from `BARBARIAN_UPRISINGS`, which
+ * changes where one gathers and how large it is: either may be on without the other. On to start with.
+ */
+export declare const UPRISINGS_IN_EVERY_CITY =
+  'civ2-enhanced:uprisings-in-every-city';
+/**
+ * A random theft takes any advance it could, each as likely, where the original walks its table from a random row and
+ * takes the first, so one after a run the thief knows is likelier. In a space race, the spaceship's advances still
+ * come first. On to start with.
+ */
+export declare const EVEN_ADVANCE_STEALING =
+  'civ2-enhanced:even-advance-stealing';
+/**
+ * Any unit makes first contact with the owners of the units and cities beside it, an empty city's too, ships and
+ * aircraft among them, where in the original a city alone makes none, and computer players' units meet only on land. On
+ * to start with.
+ */
+export declare const CONTACT_BY_ANY_UNIT = 'civ2-enhanced:contact-by-any-unit';

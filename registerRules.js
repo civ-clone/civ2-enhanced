@@ -35,6 +35,12 @@ const core_game_1 = require("@civ-clone/core-game");
 const RuleSet_1 = require("@civ-clone/core-rule/RuleSet");
 const turnStart_1 = require("./Rules/Player/turnStart");
 const warMenu_1 = require("./Rules/Diplomacy/warMenu");
+const RuleIds_10 = require("@civ-clone/civ2-player/RuleIds");
+const mayRise_1 = require("./Rules/Barbarians/mayRise");
+const outranksCaptor_1 = require("./Rules/CivilWar/outranksCaptor");
+const makesContact_1 = require("./Rules/Unit/makesContact");
+const theftAtRandom_1 = require("./Rules/Unit/theftAtRandom");
+const everyone_1 = require("./Rules/Player/everyone");
 const register = (game) => {
     // The ids superseded are imported from their packages, so renaming one breaks this build rather than leaving both
     //  rules running. The sets before their rules, so each rule is switched as it arrives. A set of its own for each
@@ -59,7 +65,15 @@ const register = (game) => {
     new RuleSet_1.default(RuleSets_1.WAR_MENU_MET, { supersedes: [RuleIds_9.JOIN_WAR_AVAILABLE_RULE] }, RuleIds_1.WAR_MENU_MET_RULE), 
     // These seven are civ1-enhanced's fixes that Civilization II's rules need too, on to start with as they are there.
     // The rule is simple-ai-client's own, which it leaves for a rule set to register.
-    new RuleSet_1.default(RuleSets_1.CROWDING_KEEPS_CITY_SPACING, { supersedes: [RuleIds_4.CROWDS_PERSON_RULE] }, RuleIds_4.CROWDS_PERSON_SPACED_RULE), new RuleSet_1.default(RuleSets_1.SETTLERS_WAIT_FOR_SIZE_TWO, RuleIds_1.SETTLERS_WAIT_RULE), new RuleSet_1.default(RuleSets_1.OBSOLETE_BUILDS, RuleIds_1.DROP_OBSOLETE_BUILDS_RULE, RuleIds_1.DROP_EXCLUDED_BUILDS_COMPLETE_RULE, RuleIds_1.DROP_EXCLUDED_BUILDS_CAPTURED_RULE, RuleIds_1.DROP_BUILDS_NEEDING_SOLD_RULE, RuleIds_1.DROP_BUILDS_NEEDING_SABOTAGED_RULE, RuleIds_1.DROP_BUILDS_NEEDING_UNSUPPORTED_RULE, RuleIds_1.KEEP_REFUSED_BUILD_SHIELDS_RULE), new RuleSet_1.default(RuleSets_1.CAPTURED_CITY_BUILD, { supersedes: [RuleIds_5.KEEP_CAPTURED_BUILD_RULE] }, RuleIds_1.CLEAR_CAPTURED_BUILD_RULE), new RuleSet_1.default(RuleSets_1.COASTAL_WONDERS, ...Object.values(RuleIds_1.COASTAL_WONDER_RULES)), new RuleSet_1.default(RuleSets_1.BARBARIAN_LEADER_RANSOM, { supersedes: [RuleIds_2.RANSOM_RULE] }, RuleIds_1.RANSOM_RULE), new RuleSet_1.default(RuleSets_1.TALKS_BEFORE_AN_EMPTY_CITY, RuleIds_1.TALKS_BEFORE_AN_EMPTY_CITY_RULE)));
+    new RuleSet_1.default(RuleSets_1.CROWDING_KEEPS_CITY_SPACING, { supersedes: [RuleIds_4.CROWDS_PERSON_RULE] }, RuleIds_4.CROWDS_PERSON_SPACED_RULE), new RuleSet_1.default(RuleSets_1.SETTLERS_WAIT_FOR_SIZE_TWO, RuleIds_1.SETTLERS_WAIT_RULE), new RuleSet_1.default(RuleSets_1.OBSOLETE_BUILDS, RuleIds_1.DROP_OBSOLETE_BUILDS_RULE, RuleIds_1.DROP_EXCLUDED_BUILDS_COMPLETE_RULE, RuleIds_1.DROP_EXCLUDED_BUILDS_CAPTURED_RULE, RuleIds_1.DROP_BUILDS_NEEDING_SOLD_RULE, RuleIds_1.DROP_BUILDS_NEEDING_SABOTAGED_RULE, RuleIds_1.DROP_BUILDS_NEEDING_UNSUPPORTED_RULE, RuleIds_1.KEEP_REFUSED_BUILD_SHIELDS_RULE), new RuleSet_1.default(RuleSets_1.CAPTURED_CITY_BUILD, { supersedes: [RuleIds_5.KEEP_CAPTURED_BUILD_RULE] }, RuleIds_1.CLEAR_CAPTURED_BUILD_RULE), new RuleSet_1.default(RuleSets_1.COASTAL_WONDERS, ...Object.values(RuleIds_1.COASTAL_WONDER_RULES)), new RuleSet_1.default(RuleSets_1.BARBARIAN_LEADER_RANSOM, { supersedes: [RuleIds_2.RANSOM_RULE] }, RuleIds_1.RANSOM_RULE), new RuleSet_1.default(RuleSets_1.TALKS_BEFORE_AN_EMPTY_CITY, RuleIds_1.TALKS_BEFORE_AN_EMPTY_CITY_RULE), 
+    // And these six (Dom, 2026-12-28), most of them rules the packages ask for and have none of, so nothing to
+    //  supersede.
+    new RuleSet_1.default(RuleSets_1.COMPUTER_PLAYERS_PAY_UPKEEP, RuleIds_1.EVERYONE_PAYS_UPKEEP_RULE), new RuleSet_1.default(RuleSets_1.POLLUTION_IN_EVERY_CITY, RuleIds_1.EVERYONE_POLLUTES_RULE), new RuleSet_1.default(RuleSets_1.CIVIL_WAR_BY_CAPTOR, {
+        supersedes: [
+            RuleIds_10.CIVIL_WAR_COMPUTER_RULE,
+            RuleIds_10.CIVIL_WAR_WEAKER_RULE,
+        ],
+    }, RuleIds_1.CIVIL_WAR_OUTRANKS_CAPTOR_RULE), new RuleSet_1.default(RuleSets_1.UPRISINGS_IN_EVERY_CITY, RuleIds_1.ANY_CITY_MAY_RISE_RULE), new RuleSet_1.default(RuleSets_1.EVEN_ADVANCE_STEALING, RuleIds_1.EVEN_THEFT_RULE), new RuleSet_1.default(RuleSets_1.CONTACT_BY_ANY_UNIT, RuleIds_1.CONTACT_BY_ANY_UNIT_RULE)));
     // Each where the rule it replaces runs, to keep Civilization II's order. civ2-diplomacy must be loaded first: `after`
     //  throws when the rule named isn't there, so a load-order mistake fails loudly.
     const replaced = {
@@ -96,7 +110,7 @@ const register = (game) => {
     game.rules.register(...(0, warMenu_1.default)(game));
     // Rules of their own, or in place of one whose order doesn't matter: simple-ai-client loads after this, and the ransom
     //  is paid as a unit is destroyed rather than defeated.
-    game.rules.register(...(0, settles_here_1.getSpacedRules)(game.difficulty, game.clients, game.playerResearch, game.rules, game.cities, game.terrainFeatures), ...(0, hold_1.default)(game), ...(0, researchComplete_1.default)(game), ...(0, excludedBuilds_1.default)(game), ...(0, lostImprovements_1.default)(game), ...(0, productionChanged_1.default)(game), ...(0, build_1.default)(), ...(0, destroyed_1.default)(game), ...(0, meets_1.default)(game));
+    game.rules.register(...(0, settles_here_1.getSpacedRules)(game.difficulty, game.clients, game.playerResearch, game.rules, game.cities, game.terrainFeatures), ...(0, hold_1.default)(game), ...(0, researchComplete_1.default)(game), ...(0, excludedBuilds_1.default)(game), ...(0, lostImprovements_1.default)(game), ...(0, productionChanged_1.default)(game), ...(0, build_1.default)(), ...(0, destroyed_1.default)(game), ...(0, meets_1.default)(game), ...(0, everyone_1.default)(), ...(0, outranksCaptor_1.default)(game), ...(0, mayRise_1.default)(), ...(0, theftAtRandom_1.default)(game), ...(0, makesContact_1.default)(game));
     // What the coastal Wonders' rules need, for the Civilopedia and the reasons a city can't build something: each entry is
     //  in force while the rule with its id is on.
     game.requirements.add(null, ...Requirements_1.describedRequirements);
