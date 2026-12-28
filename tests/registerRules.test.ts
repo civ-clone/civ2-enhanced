@@ -6,19 +6,25 @@ import {
   BARBARIAN_UPRISINGS,
   BORDER_INTRUDERS,
   CAPTURED_CITY_BUILD,
+  CIVIL_WAR_BY_CAPTOR,
   COASTAL_WONDERS,
   COMPUTER_LAUNCH_WAIT,
+  COMPUTER_PLAYERS_PAY_UPKEEP,
+  CONTACT_BY_ANY_UNIT,
   CROWDING_KEEPS_CITY_SPACING,
   ENHANCED,
+  EVEN_ADVANCE_STEALING,
   FIXED_RESEARCH_COSTS,
   NEW_CITIES_BUILD_NOTHING,
   OBSOLETE_BUILDS,
+  POLLUTION_IN_EVERY_CITY,
   POLLUTION_SCORE,
   RESEARCH_COST_BY_AGE,
   SETTLERS_WAIT_FOR_SIZE_TWO,
   TALKS_BEFORE_AN_EMPTY_CITY,
   TREATY_BREAKING,
   UNITS_DONT_REPEAT,
+  UPRISINGS_IN_EVERY_CITY,
   WAR_MENU_MET,
 } from '../RuleSets';
 import {
@@ -80,7 +86,7 @@ const enabled = (game: Game, id: string): boolean =>
   game.rules.getById(id)!.enabled();
 
 describe('registerRules', (): void => {
-  it('holds its sets under one parent: three superseding a civ2-diplomacy rule, the fixed research costs, the ages, the cost by age, the two barbarian fixes, the pollution score, the computer launch wait, the two build sets, the war menu and the seven civ1-enhanced has too', (): void => {
+  it('holds its sets under one parent: three superseding a civ2-diplomacy rule, the fixed research costs, the ages, the cost by age, the two barbarian fixes, the pollution score, the computer launch wait, the two build sets, the war menu and the thirteen civ1-enhanced has too', (): void => {
     const game = loadGame();
 
     expect(ENHANCED).equal('civ2-enhanced');
@@ -105,6 +111,12 @@ describe('registerRules', (): void => {
       COASTAL_WONDERS,
       BARBARIAN_LEADER_RANSOM,
       TALKS_BEFORE_AN_EMPTY_CITY,
+      COMPUTER_PLAYERS_PAY_UPKEEP,
+      POLLUTION_IN_EVERY_CITY,
+      CIVIL_WAR_BY_CAPTOR,
+      UPRISINGS_IN_EVERY_CITY,
+      EVEN_ADVANCE_STEALING,
+      CONTACT_BY_ANY_UNIT,
     ]);
     expect(game.ruleSets.get(NEW_CITIES_BUILD_NOTHING)!.supersedes()).eql([
       CIV2_FIRST_BUILD_DEFENDER,

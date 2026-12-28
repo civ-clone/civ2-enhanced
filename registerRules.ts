@@ -20,6 +20,12 @@ import {
   TREATY_BREAKING,
   UNITS_DONT_REPEAT,
   WAR_MENU_MET,
+  CIVIL_WAR_BY_CAPTOR,
+  COMPUTER_PLAYERS_PAY_UPKEEP,
+  CONTACT_BY_ANY_UNIT,
+  EVEN_ADVANCE_STEALING,
+  POLLUTION_IN_EVERY_CITY,
+  UPRISINGS_IN_EVERY_CITY,
 } from './RuleSets';
 import {
   AGE_BY_EPOCH_RULE,
@@ -51,6 +57,13 @@ import {
   TREATY_BREAKING_RULE,
   UPRISING_RULE,
   WAR_MENU_MET_RULE,
+  ANY_CITY_MAY_RISE_RULE,
+  CIVIL_WAR_LEAVES_A_CITY_RULE,
+  CIVIL_WAR_OUTRANKS_CAPTOR_RULE,
+  CONTACT_BY_ANY_UNIT_RULE,
+  EVEN_THEFT_RULE,
+  EVERYONE_PAYS_UPKEEP_RULE,
+  EVERYONE_POLLUTES_RULE,
 } from './RuleIds';
 import {
   CITY_BUILD_RULE as CIV2_CITY_BUILD_RULE,
@@ -103,6 +116,17 @@ import Rule from '@civ-clone/core-rule/Rule';
 import RuleSet from '@civ-clone/core-rule/RuleSet';
 import playerTurnStart from './Rules/Player/turnStart';
 import warMenu from './Rules/Diplomacy/warMenu';
+import {
+  CIVIL_WAR_COMPUTER_RULE as CIV2_CIVIL_WAR_COMPUTER_RULE,
+  CIVIL_WAR_WEAKER_RULE as CIV2_CIVIL_WAR_WEAKER_RULE,
+  REBEL_CITIES_RULE as CIV2_REBEL_CITIES_RULE,
+} from '@civ-clone/civ2-player/RuleIds';
+import anyCityMayRise from './Rules/Barbarians/mayRise';
+import civilWarOutranksCaptor from './Rules/CivilWar/outranksCaptor';
+import leavesACity from './Rules/CivilWar/leavesACity';
+import contactByAnyUnit from './Rules/Unit/makesContact';
+import evenTheft from './Rules/Unit/theftAtRandom';
+import everyone from './Rules/Player/everyone';
 
 export const register = (game: Game): void => {
   // The ids superseded are imported from their packages, so renaming one breaks this build rather than leaving both
@@ -215,7 +239,26 @@ export const register = (game: Game): void => {
         { supersedes: [CIV2_RANSOM_RULE] },
         RANSOM_RULE
       ),
-      new RuleSet(TALKS_BEFORE_AN_EMPTY_CITY, TALKS_BEFORE_AN_EMPTY_CITY_RULE)
+      new RuleSet(TALKS_BEFORE_AN_EMPTY_CITY, TALKS_BEFORE_AN_EMPTY_CITY_RULE),
+      // And these six (Dom, 2026-12-28), most of them rules the packages ask for and have none of, so nothing to
+      //  supersede.
+      new RuleSet(COMPUTER_PLAYERS_PAY_UPKEEP, EVERYONE_PAYS_UPKEEP_RULE),
+      new RuleSet(POLLUTION_IN_EVERY_CITY, EVERYONE_POLLUTES_RULE),
+      new RuleSet(
+        CIVIL_WAR_BY_CAPTOR,
+        {
+          supersedes: [
+            CIV2_CIVIL_WAR_COMPUTER_RULE,
+            CIV2_CIVIL_WAR_WEAKER_RULE,
+            CIV2_REBEL_CITIES_RULE,
+          ],
+        },
+        CIVIL_WAR_OUTRANKS_CAPTOR_RULE,
+        CIVIL_WAR_LEAVES_A_CITY_RULE
+      ),
+      new RuleSet(UPRISINGS_IN_EVERY_CITY, ANY_CITY_MAY_RISE_RULE),
+      new RuleSet(EVEN_ADVANCE_STEALING, EVEN_THEFT_RULE),
+      new RuleSet(CONTACT_BY_ANY_UNIT, CONTACT_BY_ANY_UNIT_RULE)
     )
   );
 
@@ -286,7 +329,13 @@ export const register = (game: Game): void => {
     ...productionChanged(game),
     ...coastalWonderSites(),
     ...leaderRansom(game),
-    ...talksBeforeAnEmptyCity(game)
+    ...talksBeforeAnEmptyCity(game),
+    ...everyone(),
+    ...civilWarOutranksCaptor(game),
+    ...leavesACity(game),
+    ...anyCityMayRise(),
+    ...evenTheft(game),
+    ...contactByAnyUnit(game)
   );
 
   // What the coastal Wonders' rules need, for the Civilopedia and the reasons a city can't build something: each entry is

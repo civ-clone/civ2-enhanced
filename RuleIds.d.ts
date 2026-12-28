@@ -89,3 +89,24 @@ export declare const RANSOM_RULE = 'civ2-enhanced:unit/destroyed/ransom';
 /** A unit beside another player's empty city meets its owner. */
 export declare const TALKS_BEFORE_AN_EMPTY_CITY_RULE =
   'civ2-enhanced:unit/meets/owner-of-empty-city';
+/** Everyone pays their city improvements' upkeep. */
+export declare const EVERYONE_PAYS_UPKEEP_RULE =
+  'civ2-enhanced:player/pays-upkeep/everyone';
+/** Everyone's cities pollute. */
+export declare const EVERYONE_POLLUTES_RULE =
+  'civ2-enhanced:player/pollutes/everyone';
+/** The rebels never take their empire's last city: if all would go, the one nearest the capital stays. */
+export declare const CIVIL_WAR_LEAVES_A_CITY_RULE =
+  'civ2-enhanced:civil-war/rebel-cities/leaving-one';
+/** An empire splits when it outranks whoever took its capital. */
+export declare const CIVIL_WAR_OUTRANKS_CAPTOR_RULE =
+  'civ2-enhanced:city/captured/civil-war/outranks-captor';
+/** An uprising may gather near anyone's city. */
+export declare const ANY_CITY_MAY_RISE_RULE =
+  'civ2-enhanced:city/may-rise/anyone';
+/** A random theft takes any advance it could, each as likely. */
+export declare const EVEN_THEFT_RULE =
+  'civ2-enhanced:unit/theft-at-random/even';
+/** Any unit makes contact with the owners of the units and cities beside it. */
+export declare const CONTACT_BY_ANY_UNIT_RULE =
+  'civ2-enhanced:unit/makes-contact/any';
