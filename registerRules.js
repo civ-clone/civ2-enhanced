@@ -42,6 +42,7 @@ const leavesACity_1 = require("./Rules/CivilWar/leavesACity");
 const makesContact_1 = require("./Rules/Unit/makesContact");
 const theftAtRandom_1 = require("./Rules/Unit/theftAtRandom");
 const everyone_1 = require("./Rules/Player/everyone");
+const ruleSetStarts_1 = require("./ruleSetStarts");
 const register = (game) => {
     // The ids superseded are imported from their packages, so renaming one breaks this build rather than leaving both
     //  rules running. The sets before their rules, so each rule is switched as it arrives. A set of its own for each
@@ -76,6 +77,8 @@ const register = (game) => {
             RuleIds_10.REBEL_CITIES_RULE,
         ],
     }, RuleIds_1.CIVIL_WAR_OUTRANKS_CAPTOR_RULE, RuleIds_1.CIVIL_WAR_LEAVES_A_CITY_RULE), new RuleSet_1.default(RuleSets_1.UPRISINGS_IN_EVERY_CITY, RuleIds_1.ANY_CITY_MAY_RISE_RULE), new RuleSet_1.default(RuleSets_1.EVEN_ADVANCE_STEALING, RuleIds_1.EVEN_THEFT_RULE), new RuleSet_1.default(RuleSets_1.CONTACT_BY_ANY_UNIT, RuleIds_1.CONTACT_BY_ANY_UNIT_RULE)));
+    // For saves made before a game with all of these off said so (civ-clone/web-renderer#2432).
+    game.ruleSets.recordStarts(RuleSets_1.ENHANCED, '@civ-clone/civ2-enhanced', ruleSetStarts_1.ruleSetStarts);
     // Each where the rule it replaces runs, to keep Civilization II's order. civ2-diplomacy must be loaded first: `after`
     //  throws when the rule named isn't there, so a load-order mistake fails loudly.
     const replaced = {

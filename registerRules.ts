@@ -127,6 +127,7 @@ import leavesACity from './Rules/CivilWar/leavesACity';
 import contactByAnyUnit from './Rules/Unit/makesContact';
 import evenTheft from './Rules/Unit/theftAtRandom';
 import everyone from './Rules/Player/everyone';
+import { ruleSetStarts } from './ruleSetStarts';
 
 export const register = (game: Game): void => {
   // The ids superseded are imported from their packages, so renaming one breaks this build rather than leaving both
@@ -260,6 +261,13 @@ export const register = (game: Game): void => {
       new RuleSet(EVEN_ADVANCE_STEALING, EVEN_THEFT_RULE),
       new RuleSet(CONTACT_BY_ANY_UNIT, CONTACT_BY_ANY_UNIT_RULE)
     )
+  );
+
+  // For saves made before a game with all of these off said so (civ-clone/web-renderer#2432).
+  game.ruleSets.recordStarts(
+    ENHANCED,
+    '@civ-clone/civ2-enhanced',
+    ruleSetStarts
   );
 
   // Each where the rule it replaces runs, to keep Civilization II's order. civ2-diplomacy must be loaded first: `after`
