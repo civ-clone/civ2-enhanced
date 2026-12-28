@@ -104,6 +104,26 @@ describe("a barbarian leader's ransom", function (this: Suite): void {
 
     expect(paid).eql([]);
   });
+
+  it('is not paid to a returning civilization whose place is cleared of barbarians, before it has a city or an army', async (): Promise<void> => {
+    const { game, player, unit, city } = await setUp(
+        BARBARIAN_LEADER_RANSOM,
+        true
+      ),
+      returning = player(false),
+      barbarians = player(false),
+      gold = (): number =>
+        game.playerTreasuries.getByPlayerAndType(returning, Gold).value();
+
+    barbarians.setCivilization(new Barbarian());
+
+    unit(Diplomat, barbarians, [8, 8]).destroy(returning);
+    expect(gold()).equal(0);
+
+    city(returning, [5, 5]);
+    unit(Diplomat, barbarians, [8, 8]).destroy(returning);
+    expect(gold()).greaterThan(0);
+  });
 });
 
 describe('talks before an empty city', function (this: Suite): void {

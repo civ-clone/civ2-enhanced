@@ -23,6 +23,7 @@ import { COASTAL_WONDER_RULES, SETTLERS_WAIT_RULE } from '../RuleIds';
 import {
   Colossus,
   DarwinsVoyage,
+  HangingGardens,
   HooverDam,
   Lighthouse,
   MagellansExpedition,
@@ -36,6 +37,7 @@ import {
   Swordman,
   Warrior,
 } from '@civ-clone/civ2-unit/Units';
+import { Warlord } from '@civ-clone/civ2-difficulty/Difficulties';
 import { setUp } from './lib/game';
 import Advance from '@civ-clone/core-science/Advance';
 import City from '@civ-clone/core-city/City';
@@ -120,7 +122,7 @@ describe('settlers wait for size two', function (this: Suite): void {
   );
 
   it('holds nothing else, nor Settlers in the only city, which keeps its citizen', async (): Promise<void> => {
-    const { setting, city, build, start } = await sizeOne(true);
+    const { city, build, start } = await sizeOne(true);
 
     build(city).cancel();
     start(city, Warrior);
@@ -135,7 +137,6 @@ describe('settlers wait for size two', function (this: Suite): void {
     expect(finish(alone, only)).not.null;
     expect(only.destroyed()).false;
     expect(alone.game.cityGrowth.getByCity(only).size()).equal(1);
-    expect(setting).not.equal(alone);
   });
 });
 
@@ -279,6 +280,77 @@ describe('obsolete builds', function (this: Suite): void {
     expect((await after(Granary, capture)).building).null;
     expect((await after(Granary, capture, { on: false })).building).equal(
       Granary
+    );
+  });
+
+  // The shields left once a Granary has gone and `next` is chosen, on a level that takes half for a change of kind.
+  const changing = async (
+    next: unknown,
+    options: { on?: boolean; person?: boolean; gone?: boolean } = {}
+  ): Promise<{ after: number; asked: number }> => {
+    const { on = true, person = true, gone = true } = options,
+      setting = await setUp(OBSOLETE_BUILDS, on),
+      player = setting.player(person),
+      city = setting.city(player, [5, 5]);
+
+    setting.game.difficulty.set(Warlord);
+    begin(setting, city, Granary);
+    learn(setting, player, ...advancesFor(setting, next));
+    setting.build(city).add(30);
+
+    if (gone) {
+      completes(Pyramids)(setting, player);
+    }
+
+    const asked = setting.build(city).progressAfter(next as never);
+
+    setting.start(city, next);
+
+    return { after: setting.build(city).progress().value(), asked };
+  };
+
+  it('keeps all the shields for whatever is chosen in place of what was dropped', async (): Promise<void> => {
+    const all = { after: 30, asked: 30 };
+
+    expect(await changing(Warrior)).eql(all);
+    expect(await changing(HangingGardens)).eql(all);
+    expect(await changing(HangingGardens, { person: false })).eql(all);
+  });
+
+  it('leaves what a change a player chooses costs, and the change after that', async (): Promise<void> => {
+    const half = { after: 15, asked: 15 };
+
+    expect(await changing(Warrior, { gone: false })).eql(half);
+    expect(await changing(HangingGardens, { gone: false, person: false })).eql(
+      half
+    );
+    // With the set off, the Granary goes on, so leaving it is the player's choice.
+    expect(await changing(Warrior, { on: false })).eql(half);
+  });
+
+  it('leaves what a change costs from a Wonder another city built first, or an improvement just finished', async (): Promise<void> => {
+    const setting = await setUp(OBSOLETE_BUILDS, true),
+      player = setting.player(),
+      city = setting.city(player, [5, 5]),
+      rival = setting.player(),
+      theirs = setting.city(rival, [5, 10]);
+
+    setting.game.difficulty.set(Warlord);
+    begin(setting, city, Pyramids);
+    setting.build(city).add(30);
+    begin(setting, theirs, Pyramids);
+    finish(setting, theirs);
+
+    expect(setting.build(city).progressAfter(Warrior as never)).equal(15);
+
+    begin(setting, theirs, Library);
+    setting.build(theirs).add(setting.build(theirs).remaining() + 10);
+    setting.build(theirs).check();
+
+    const left = setting.build(theirs).progress().value();
+
+    expect(setting.build(theirs).progressAfter(Warrior as never)).equal(
+      left - Math.trunc(left / 2)
     );
   });
 

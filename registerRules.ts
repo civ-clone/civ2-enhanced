@@ -38,6 +38,7 @@ import {
   DROP_EXCLUDED_BUILDS_CAPTURED_RULE,
   DROP_EXCLUDED_BUILDS_COMPLETE_RULE,
   DROP_OBSOLETE_BUILDS_RULE,
+  KEEP_REFUSED_BUILD_SHIELDS_RULE,
   NO_FIRST_BUILD_RULE,
   NO_REPEAT_RULE,
   POLLUTION_SCORE_RULE,
@@ -72,6 +73,7 @@ import { describedRequirements } from './Requirements';
 import excludedBuilds from './Rules/City/excludedBuilds';
 import leaderRansom from './Rules/Unit/destroyed';
 import lostImprovements from './Rules/City/lostImprovements';
+import productionChanged from './Rules/City/productionChanged';
 import obsoleteBuilds from './Rules/Player/researchComplete';
 import settlersWait from './Rules/City/hold';
 import talksBeforeAnEmptyCity from './Rules/Unit/meets';
@@ -199,7 +201,8 @@ export const register = (game: Game): void => {
         DROP_EXCLUDED_BUILDS_CAPTURED_RULE,
         DROP_BUILDS_NEEDING_SOLD_RULE,
         DROP_BUILDS_NEEDING_SABOTAGED_RULE,
-        DROP_BUILDS_NEEDING_UNSUPPORTED_RULE
+        DROP_BUILDS_NEEDING_UNSUPPORTED_RULE,
+        KEEP_REFUSED_BUILD_SHIELDS_RULE
       ),
       new RuleSet(
         CAPTURED_CITY_BUILD,
@@ -280,6 +283,7 @@ export const register = (game: Game): void => {
     ...obsoleteBuilds(game),
     ...excludedBuilds(game),
     ...lostImprovements(game),
+    ...productionChanged(game),
     ...coastalWonderSites(),
     ...leaderRansom(game),
     ...talksBeforeAnEmptyCity(game)

@@ -92,6 +92,10 @@ export const DROP_BUILDS_NEEDING_SABOTAGED_RULE =
 export const DROP_BUILDS_NEEDING_UNSUPPORTED_RULE =
   'civ2-enhanced:city/process-yield/drop-builds-needing-lost';
 
+/** Changing from a build the city can no longer have costs no shields. */
+export const KEEP_REFUSED_BUILD_SHIELDS_RULE =
+  'civ2-enhanced:city/production-changed/keep-refused-build-shields';
+
 /** A captured city's build is cleared. */
 export const CLEAR_CAPTURED_BUILD_RULE =
   'civ2-enhanced:city/captured/clear-build';

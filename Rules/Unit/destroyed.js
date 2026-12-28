@@ -19,6 +19,12 @@ const ransom_2 = require("@civ-clone/civ2-barbarians/lib/ransom");
  */
 const getRules = (game) => [
     new Destroyed_1.default(RuleIds_1.RANSOM_RULE, new Criterion_1.default((unit) => (0, isBarbarian_1.default)(unit.player()) && (0, units_1.isLeader)(unit)), new Criterion_1.default((unit, player) => player !== null && !(0, isBarbarian_1.default)(player)), 
+    // A returning civilization's place is cleared of barbarians in its name (`civ2-game-end`), before it has a city or
+    //  anything to fight with.
+    new Criterion_1.default((unit, player) => game.cities.getByPlayer(player).length > 0 ||
+        game.units
+            .getByPlayer(player)
+            .some((own) => own.attack().value() > 0)), 
     // Once: a leader aboard a ship goes down with it, and then comes up again in the defeated stack.
     new Criterion_1.default((unit) => !unit.destroyed()), new Effect_1.default((unit, player) => (0, ransom_1.default)(game, player, unit, (0, ransom_2.default)((0, activity_1.activityLevel)(game))))),
 ];

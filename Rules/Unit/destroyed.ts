@@ -6,6 +6,7 @@ import payRansom, { RansomGame } from '@civ-clone/base-barbarians/lib/ransom';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Destroyed from '@civ-clone/core-unit/Rules/Destroyed';
 import Effect from '@civ-clone/core-rule/Effect';
+import { Game } from '@civ-clone/core-game';
 import Player from '@civ-clone/core-player/Player';
 import { RANSOM_RULE } from '../../RuleIds';
 import Unit from '@civ-clone/core-unit/Unit';
@@ -20,7 +21,9 @@ import ransom from '@civ-clone/civ2-barbarians/lib/ransom';
  *  much: 50 gold for each level of barbarian activity. On `Destroyed` rather than `Defeated`, as the units dying with a
  *  defender are only destroyed. Disbanding passes no player, so a leader who gives up pays nothing.
  */
-export const getRules = (game: ActivityGame & RansomGame): Destroyed[] => [
+export const getRules = (
+  game: ActivityGame & RansomGame & Pick<Game, 'cities' | 'units'>
+): Destroyed[] => [
   new Destroyed(
     RANSOM_RULE,
     new Criterion(
@@ -29,6 +32,15 @@ export const getRules = (game: ActivityGame & RansomGame): Destroyed[] => [
     new Criterion(
       (unit: Unit, player: Player | null): boolean =>
         player !== null && !isBarbarian(player)
+    ),
+    // A returning civilization's place is cleared of barbarians in its name (`civ2-game-end`), before it has a city or
+    //  anything to fight with.
+    new Criterion(
+      (unit: Unit, player: Player | null): boolean =>
+        game.cities.getByPlayer(player as Player).length > 0 ||
+        game.units
+          .getByPlayer(player as Player)
+          .some((own: Unit): boolean => own.attack().value() > 0)
     ),
     // Once: a leader aboard a ship goes down with it, and then comes up again in the defeated stack.
     new Criterion((unit: Unit): boolean => !unit.destroyed()),

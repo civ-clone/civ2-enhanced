@@ -18,6 +18,7 @@
     "ts:compile": "tsc --build tsconfig.json"
   },
   "devDependencies": {
+    "@civ-clone/core-city-growth": "^0.1.6",
     "@civ-clone/base-city-yield-gold": "^0.1.1",
     "@civ-clone/base-diplomacy-declaration-ceasefire": "^0.1.0",
     "@civ-clone/base-diplomacy-declaration-peace": "^0.1.0",
@@ -67,7 +68,6 @@
     "@civ-clone/civ2-wonder": "github:civ-clone/civ2-wonder",
     "@civ-clone/core-city": "^0.1.26",
     "@civ-clone/core-city-build": "^0.1.23",
-    "@civ-clone/core-city-growth": "^0.1.6",
     "@civ-clone/core-city-improvement": "^0.1.9",
     "@civ-clone/core-engine": "^0.1.0",
     "@civ-clone/core-game": "^0.1.17",

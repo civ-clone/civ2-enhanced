@@ -116,11 +116,13 @@ All on to start with, as civ1-enhanced's of the same names are.
 
 - `civ2-enhanced:settlers-wait-for-size-two` (`SETTLERS_WAIT_FOR_SIZE_TWO`):
   `civ2-enhanced:city/hold/settlers-until-size-two` (`Hold`) has a city of size 1 wait until it is size 2 to complete
-  Settlers or Engineers, keeping its shields, rather than be removed. The player's only city isn't held, as Civilization
+  Settlers or Engineers, keeping its shields up to their cost, rather than be removed. A city that can't grow waits until
+  it's given something else to build. The player's only city isn't held, as Civilization
   II has it build them and keep its citizen. Supersedes nothing. The original asks a person first, and waits on
   Chieftain; `civ2-unit` does neither.
 - `civ2-enhanced:obsolete-builds` (`OBSOLETE_BUILDS`): a city stops building what it can no longer build for one of the
-  reasons below, keeping its shields, and its player chooses again (`lib/refusedBuilds`). A build refused for any other
+  reasons below, and its player chooses again (`lib/refusedBuilds`), keeping its shields whatever they choose
+  (`civ2-enhanced:city/production-changed/keep-refused-build-shields`). A build refused for any other
   reason is left alone. Supersedes nothing.
   - `civ2-enhanced:research/complete/drop-obsolete-builds`: what its player's discovery makes obsolete, by the
     `obsoletedBy` entries that name the advance or `civ2-unit`'s `outclassed-*` rules. The original completes such a unit

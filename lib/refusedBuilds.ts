@@ -17,8 +17,8 @@ import buildRulesFor from '@civ-clone/core-city-build/lib/buildRulesFor';
 //  improvement it needs is gone). One refused for any other reason is left alone, such as a Wonder of the sea begun
 //  inland before `COASTAL_WONDERS`. The reason is the id of the rule that refuses it, which an entry of the game's
 //  `requirements` shares, so an add-on's own entries count and a switched-off rule's don't. A build a city was captured
-//  with, kept while `CAPTURED_CITY_BUILD` is off, is dropped the same way if its new owner can't build it for one of
-//  these reasons.
+//  with, kept while `CAPTURED_CITY_BUILD` is off, goes on whatever its new owner had already: only what they gain or the
+//  city loses from then on drops it, and an improvement it needs that the city hasn't got.
 
 /** The game slots these rules read. */
 export type RefusedBuildsGame = Pick<
@@ -59,6 +59,19 @@ const refusedFor = (
     );
   });
 
+/**
+ * Whether `city` can't be given `Item` any more, other than because it's built already: its player lost it, and didn't
+ *  choose to change from it.
+ */
+export const isRefused = (
+  game: Pick<Game, 'cityImprovements' | 'rules' | 'wonders'>,
+  city: City,
+  Item: Buildable
+): boolean =>
+  ![...game.cityImprovements.getByCity(city), ...game.wonders.entries()].some(
+    (built): boolean => built instanceof (Item as unknown as new () => object)
+  ) && refusedFor(game, city, Item, (): boolean => true);
+
 /** The ids of the entries of `relation` that name something `thing` is an instance of. */
 export const idsNaming = (
   game: Pick<Game, 'requirements'>,
@@ -78,7 +91,7 @@ export const idsNaming = (
 
 /**
  * Drops what each of `cities` is building where a rule whose id `isReason` accepts refuses it, through
- *  `CityBuild#cancel('unavailable')`: the shields are kept, the city's player is told why, and a city on Auto goes on to
+ *  `CityBuild#cancel('unavailable')`: the shields are kept, whatever is chosen next (`Rules/City/productionChanged`), the city's player is told why, and a city on Auto goes on to
  *  its queue and chooses again.
  */
 export const dropRefusedBuilds = (
