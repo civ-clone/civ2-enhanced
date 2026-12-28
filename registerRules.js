@@ -38,6 +38,7 @@ const warMenu_1 = require("./Rules/Diplomacy/warMenu");
 const RuleIds_10 = require("@civ-clone/civ2-player/RuleIds");
 const mayRise_1 = require("./Rules/Barbarians/mayRise");
 const outranksCaptor_1 = require("./Rules/CivilWar/outranksCaptor");
+const leavesACity_1 = require("./Rules/CivilWar/leavesACity");
 const makesContact_1 = require("./Rules/Unit/makesContact");
 const theftAtRandom_1 = require("./Rules/Unit/theftAtRandom");
 const everyone_1 = require("./Rules/Player/everyone");
@@ -72,8 +73,9 @@ const register = (game) => {
         supersedes: [
             RuleIds_10.CIVIL_WAR_COMPUTER_RULE,
             RuleIds_10.CIVIL_WAR_WEAKER_RULE,
+            RuleIds_10.REBEL_CITIES_RULE,
         ],
-    }, RuleIds_1.CIVIL_WAR_OUTRANKS_CAPTOR_RULE), new RuleSet_1.default(RuleSets_1.UPRISINGS_IN_EVERY_CITY, RuleIds_1.ANY_CITY_MAY_RISE_RULE), new RuleSet_1.default(RuleSets_1.EVEN_ADVANCE_STEALING, RuleIds_1.EVEN_THEFT_RULE), new RuleSet_1.default(RuleSets_1.CONTACT_BY_ANY_UNIT, RuleIds_1.CONTACT_BY_ANY_UNIT_RULE)));
+    }, RuleIds_1.CIVIL_WAR_OUTRANKS_CAPTOR_RULE, RuleIds_1.CIVIL_WAR_LEAVES_A_CITY_RULE), new RuleSet_1.default(RuleSets_1.UPRISINGS_IN_EVERY_CITY, RuleIds_1.ANY_CITY_MAY_RISE_RULE), new RuleSet_1.default(RuleSets_1.EVEN_ADVANCE_STEALING, RuleIds_1.EVEN_THEFT_RULE), new RuleSet_1.default(RuleSets_1.CONTACT_BY_ANY_UNIT, RuleIds_1.CONTACT_BY_ANY_UNIT_RULE)));
     // Each where the rule it replaces runs, to keep Civilization II's order. civ2-diplomacy must be loaded first: `after`
     //  throws when the rule named isn't there, so a load-order mistake fails loudly.
     const replaced = {
@@ -110,7 +112,7 @@ const register = (game) => {
     game.rules.register(...(0, warMenu_1.default)(game));
     // Rules of their own, or in place of one whose order doesn't matter: simple-ai-client loads after this, and the ransom
     //  is paid as a unit is destroyed rather than defeated.
-    game.rules.register(...(0, settles_here_1.getSpacedRules)(game.difficulty, game.clients, game.playerResearch, game.rules, game.cities, game.terrainFeatures), ...(0, hold_1.default)(game), ...(0, researchComplete_1.default)(game), ...(0, excludedBuilds_1.default)(game), ...(0, lostImprovements_1.default)(game), ...(0, productionChanged_1.default)(game), ...(0, build_1.default)(), ...(0, destroyed_1.default)(game), ...(0, meets_1.default)(game), ...(0, everyone_1.default)(), ...(0, outranksCaptor_1.default)(game), ...(0, mayRise_1.default)(), ...(0, theftAtRandom_1.default)(game), ...(0, makesContact_1.default)(game));
+    game.rules.register(...(0, settles_here_1.getSpacedRules)(game.difficulty, game.clients, game.playerResearch, game.rules, game.cities, game.terrainFeatures), ...(0, hold_1.default)(game), ...(0, researchComplete_1.default)(game), ...(0, excludedBuilds_1.default)(game), ...(0, lostImprovements_1.default)(game), ...(0, productionChanged_1.default)(game), ...(0, build_1.default)(), ...(0, destroyed_1.default)(game), ...(0, meets_1.default)(game), ...(0, everyone_1.default)(), ...(0, outranksCaptor_1.default)(game), ...(0, leavesACity_1.default)(game), ...(0, mayRise_1.default)(), ...(0, theftAtRandom_1.default)(game), ...(0, makesContact_1.default)(game));
     // What the coastal Wonders' rules need, for the Civilopedia and the reasons a city can't build something: each entry is
     //  in force while the rule with its id is on.
     game.requirements.add(null, ...Requirements_1.describedRequirements);

@@ -58,6 +58,7 @@ import {
   UPRISING_RULE,
   WAR_MENU_MET_RULE,
   ANY_CITY_MAY_RISE_RULE,
+  CIVIL_WAR_LEAVES_A_CITY_RULE,
   CIVIL_WAR_OUTRANKS_CAPTOR_RULE,
   CONTACT_BY_ANY_UNIT_RULE,
   EVEN_THEFT_RULE,
@@ -118,9 +119,11 @@ import warMenu from './Rules/Diplomacy/warMenu';
 import {
   CIVIL_WAR_COMPUTER_RULE as CIV2_CIVIL_WAR_COMPUTER_RULE,
   CIVIL_WAR_WEAKER_RULE as CIV2_CIVIL_WAR_WEAKER_RULE,
+  REBEL_CITIES_RULE as CIV2_REBEL_CITIES_RULE,
 } from '@civ-clone/civ2-player/RuleIds';
 import anyCityMayRise from './Rules/Barbarians/mayRise';
 import civilWarOutranksCaptor from './Rules/CivilWar/outranksCaptor';
+import leavesACity from './Rules/CivilWar/leavesACity';
 import contactByAnyUnit from './Rules/Unit/makesContact';
 import evenTheft from './Rules/Unit/theftAtRandom';
 import everyone from './Rules/Player/everyone';
@@ -247,9 +250,11 @@ export const register = (game: Game): void => {
           supersedes: [
             CIV2_CIVIL_WAR_COMPUTER_RULE,
             CIV2_CIVIL_WAR_WEAKER_RULE,
+            CIV2_REBEL_CITIES_RULE,
           ],
         },
-        CIVIL_WAR_OUTRANKS_CAPTOR_RULE
+        CIVIL_WAR_OUTRANKS_CAPTOR_RULE,
+        CIVIL_WAR_LEAVES_A_CITY_RULE
       ),
       new RuleSet(UPRISINGS_IN_EVERY_CITY, ANY_CITY_MAY_RISE_RULE),
       new RuleSet(EVEN_ADVANCE_STEALING, EVEN_THEFT_RULE),
@@ -327,6 +332,7 @@ export const register = (game: Game): void => {
     ...talksBeforeAnEmptyCity(game),
     ...everyone(),
     ...civilWarOutranksCaptor(game),
+    ...leavesACity(game),
     ...anyCityMayRise(),
     ...evenTheft(game),
     ...contactByAnyUnit(game)

@@ -159,12 +159,15 @@ player differently from a person.
   charges a person, and asks this of anyone else.
 - `civ2-enhanced:pollution-in-every-city` (`POLLUTION_IN_EVERY_CITY`): `civ2-enhanced:player/pollutes/everyone`
   (`Pollutes`) has computer players' cities pollute, and their pollution count in full toward global warming, where the
-  original halves what lies around a computer player's city. Supersedes nothing. A computer player's Nuclear Plant still
+  original halves what lies around a computer player's city; the barbarians' cities too, as in civ1-enhanced. Supersedes
+  nothing. A computer player's Nuclear Plant still
   never melts down, as in civ1-enhanced.
 - `civ2-enhanced:civil-war-by-captor` (`CIVIL_WAR_BY_CAPTOR`): `civ2-enhanced:city/captured/civil-war/outranks-captor`
   (`CivilWar`) splits any empire of more than 4 cities, a person's too, that loses its capital to someone it outranks by
-  power, or to the barbarians. Supersedes `civ2-player`'s `…/civil-war/computer` and `…/civil-war/weaker`: the original
-  splits only a computer player's, and unless a person took the capital goes by the weakest person's rank.
+  power, or to the barbarians, and `civ2-enhanced:civil-war/rebel-cities/leaving-one` (`RebelCities`) always leaves the
+  loser the city nearest its capital. Supersedes `civ2-player`'s `…/civil-war/computer`, `…/civil-war/weaker` and
+  `civil-war/rebel-cities`: the original splits only a computer player's, goes by the weakest person's rank unless a
+  person took the capital, and can give the rebels every city left.
 - `civ2-enhanced:contact-by-any-unit` (`CONTACT_BY_ANY_UNIT`): `civ2-enhanced:unit/makes-contact/any` (`MakesContact`)
   has any unit make first contact with the owners of the units and cities beside it, an empty city's too. Supersedes
   nothing: `civ2-diplomacy` asks it besides its own meetings, which are of units only, and between two computer players
@@ -180,8 +183,8 @@ player differently from a person.
 ## Barbarians
 
 - `civ2-enhanced:uprisings-in-every-city` (`UPRISINGS_IN_EVERY_CITY`), on to start with:
-  `civ2-enhanced:city/may-rise/anyone` (`MayRise`) lets an uprising gather near any civilization's city, where the
-  original has them near a person's only. Supersedes nothing, and works with `barbarian-uprisings` (below) on or off:
+  `civ2-enhanced:city/may-rise/anyone` (`MayRise`) lets an uprising gather near any civilization's city, but not
+  the barbarians' own, where the original has them near a person's only. Supersedes nothing, and works with `barbarian-uprisings` (below) on or off:
   `civ2-barbarians` still draws one city a turn.
 
 - `civ2-enhanced:barbarian-leader-ransom` (`BARBARIAN_LEADER_RANSOM`), on to start with:

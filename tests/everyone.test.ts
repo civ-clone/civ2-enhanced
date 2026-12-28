@@ -23,13 +23,14 @@ import {
 import Advance from '@civ-clone/core-science/Advance';
 import Barbarian from '@civ-clone/base-civilization-barbarian/Barbarian';
 import { CityImprovementMaintenanceGold } from '@civ-clone/civ2-city-improvement/Yields';
+import City from '@civ-clone/core-city/City';
 import CivilWar from '@civ-clone/base-civil-war/Rules/CivilWar';
 import Gold from '@civ-clone/base-city-yield-gold/Gold';
 import MakesContact from '@civ-clone/library-diplomacy/Rules/Unit/MakesContact';
 import Player from '@civ-clone/core-player/Player';
 import { Suite } from 'mocha';
 import TheftAtRandom from '@civ-clone/civ2-unit/Rules/Unit/TheftAtRandom';
-import { breaksOut } from '@civ-clone/base-civil-war/lib/civilWar';
+import { breaksOut, rebelCities } from '@civ-clone/base-civil-war/lib/civilWar';
 import { expect } from 'chai';
 import registerPlayer from '@civ-clone/civ2-player/registerRules';
 import { setUp } from './lib/game';
@@ -79,7 +80,11 @@ describe('computer players and people alike', function (this: Suite): void {
       const { city, game, player } = await setUp(UPRISINGS_IN_EVERY_CITY, on),
         theirs = city(player(false), [5, 5]);
 
-      expect(uprisingCity(game, () => 0)).equal(on ? theirs : null);
+      expect(uprisingCity(game, () => 0) === (on ? theirs : null)).true;
+
+      // Never near the barbarians' own.
+      theirs.player().setCivilization(new Barbarian());
+      expect(uprisingCity(game, () => 0) === null).true;
     }
   });
 });
@@ -148,6 +153,46 @@ describe('a civil war by captor', function (this: Suite): void {
     expect(await splits(true, { gold: 32 * 100000 })).false;
     expect(await splits(true, { size: 4 })).false;
     expect(await splits(true, { barbarians: true })).true;
+  });
+});
+
+describe('the cities that rebel', function (this: Suite): void {
+  this.timeout(20000);
+
+  // A capital with more than twice the citizens of its four other cities: the original gives the rebels all four.
+  const left = async (on: boolean, person: boolean): Promise<number[][]> => {
+    const { city, game, player } = await setUp(CIVIL_WAR_BY_CAPTOR, on);
+
+    registerPlayer(game);
+
+    const loser = player(person),
+      captor = player(false),
+      capital = city(loser, [1, 2]),
+      others = [
+        [4, 2],
+        [7, 2],
+        [4, 6],
+        [7, 6],
+      ].map((at) => city(loser, at as [number, number]));
+
+    for (let i = 0; i < 20; i++) {
+      game.cityGrowth.getByCity(capital).grow();
+    }
+
+    capital.transfer(captor);
+
+    const rebels = rebelCities(loser, capital, game.rules);
+
+    return others
+      .filter((other: City): boolean => !rebels.includes(other))
+      .map((other) => [other.tile().x(), other.tile().y()]);
+  };
+
+  it('leave their empire the city nearest its capital, where the original can take them all', async (): Promise<void> => {
+    for (const person of [true, false]) {
+      expect(await left(true, person)).eql([[4, 2]]);
+      expect(await left(false, person)).eql([]);
+    }
   });
 });
 
