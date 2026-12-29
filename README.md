@@ -151,11 +151,11 @@ All on to start with, as civ1-enhanced's of the same names are.
   `simple-ai-client:player/settles-here/person-ahead`, which, as the original above Chieftain, has it settle as near
   as 2.
 
-The next four are on to start with, as civ1-enhanced's of the same purpose are. In each, the original treats a computer
+The next four are on or off to start with as civ1-enhanced's of the same purpose are: all on but the first. In each, the original treats a computer
 player differently from a person.
 
-- `civ2-enhanced:computer-players-pay-upkeep` (`COMPUTER_PLAYERS_PAY_UPKEEP`): `civ2-enhanced:player/pays-upkeep/everyone`
-  (`PaysUpkeep`) charges computer players their city improvements' upkeep. Supersedes nothing: `civ2-city-improvement`
+- `civ2-enhanced:computer-players-pay-upkeep` (`COMPUTER_PLAYERS_PAY_UPKEEP`), off to start with:
+  `civ2-enhanced:player/pays-upkeep/everyone` (`PaysUpkeep`) charges computer players their city improvements' upkeep. Supersedes nothing: `civ2-city-improvement`
   charges a person, and asks this of anyone else.
 - `civ2-enhanced:pollution-in-every-city` (`POLLUTION_IN_EVERY_CITY`): `civ2-enhanced:player/pollutes/everyone`
   (`Pollutes`) has computer players' cities pollute, and their pollution count in full toward global warming, where the

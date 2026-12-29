@@ -10,6 +10,7 @@ import City from '@civ-clone/core-city/City';
 import CityBuild from '@civ-clone/core-city-build/CityBuild';
 import CityGrowth from '@civ-clone/core-city-growth/CityGrowth';
 import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
+import Civilization from '@civ-clone/core-civilization/Civilization';
 import Client from '@civ-clone/core-client/Client';
 import FillGenerator from '@civ-clone/simple-world-generator/tests/lib/FillGenerator';
 import Gold from '@civ-clone/base-city-yield-gold/Gold';
@@ -102,6 +103,9 @@ export const setUp = async (set?: string, on: boolean = true) => {
     world,
     player: (person: boolean = true): Player => {
       const player = new Player(game.rules);
+
+      // civ2-city's trade goods ask whose a founded city is.
+      player.setCivilization(new Civilization());
 
       game.players.register(player);
       game.playerWorlds.register(new PlayerWorld(player, world));

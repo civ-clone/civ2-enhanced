@@ -130,7 +130,8 @@ exports.TALKS_BEFORE_AN_EMPTY_CITY = 'civ2-enhanced:talks-before-an-empty-city';
 // These six are civ1-enhanced's too, where Civilization II has the same gap between a person and the computer players.
 /**
  * Computer players pay their city improvements' upkeep, where the original charges only a person. A rule added to
- * civ2-city-improvement's, so nothing to supersede. On to start with.
+ * civ2-city-improvement's, so nothing to supersede. Off to start with (Dom, 2026-12-29), so that they have the gold to
+ * be a challenge.
  */
 exports.COMPUTER_PLAYERS_PAY_UPKEEP = 'civ2-enhanced:computer-players-pay-upkeep';
 /**

@@ -30,6 +30,7 @@ import {
 import {
   ATTITUDE_DRIFT_RULE,
   BORDER_INTRUDERS_RULE,
+  EVERYONE_PAYS_UPKEEP_RULE,
   NO_FIRST_BUILD_RULE,
   NO_REPEAT_RULE,
   TREATY_BREAKING_RULE,
@@ -145,6 +146,9 @@ describe('registerRules', (): void => {
     expect(game.ruleSets.state(RESEARCH_COST_BY_AGE)).equal('on');
     // A new city builds a defender to start with, and a city asks after each unit, as Civilization's do (#1828).
     expect(game.ruleSets.state(NEW_CITIES_BUILD_NOTHING)).equal('off');
+    // Computer players pay no upkeep to start with, as the original's don't (civ-clone/web-renderer#1133).
+    expect(game.ruleSets.state(COMPUTER_PLAYERS_PAY_UPKEEP)).equal('off');
+    expect(enabled(game, EVERYONE_PAYS_UPKEEP_RULE)).false;
     expect(game.ruleSets.state(UNITS_DONT_REPEAT)).equal('on');
     expect(enabled(game, NO_FIRST_BUILD_RULE)).false;
     expect(enabled(game, NO_REPEAT_RULE)).true;
