@@ -13,9 +13,8 @@ const isHuman_1 = require("@civ-clone/civ2-difficulty/isHuman");
  *  or an alliance holds: nothing is taken from a treaty partner without the treaty being broken first. Never the
  *  barbarians, who talk to no one. How often the two may talk is still `civ2-diplomacy`'s to say.
  *
- * The original has a land unit beside an empty city meet its owner too, but only if the two have never been in contact
- *  (`unit_reveal_surroundings_adjacent`); after that only units meet, so an empty city falls without a word.
- *  `civ2-diplomacy` has only units meet, even the first time.
+ * `civ2-diplomacy`, as the original (`unit_reveal_surroundings_adjacent`), has a land unit beside an empty city meet its
+ *  owner too, but only if the two aren't in contact; after that only units meet, so an empty city falls without a word.
  */
 const getRules = (game) => {
     const mayMeet = (player, owner) => owner !== player &&
