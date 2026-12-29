@@ -69,8 +69,9 @@ const register = (game) => {
     // The rule is simple-ai-client's own, which it leaves for a rule set to register.
     new RuleSet_1.default(RuleSets_1.CROWDING_KEEPS_CITY_SPACING, { supersedes: [RuleIds_4.CROWDS_PERSON_RULE] }, RuleIds_4.CROWDS_PERSON_SPACED_RULE), new RuleSet_1.default(RuleSets_1.SETTLERS_WAIT_FOR_SIZE_TWO, RuleIds_1.SETTLERS_WAIT_RULE), new RuleSet_1.default(RuleSets_1.OBSOLETE_BUILDS, RuleIds_1.DROP_OBSOLETE_BUILDS_RULE, RuleIds_1.DROP_EXCLUDED_BUILDS_COMPLETE_RULE, RuleIds_1.DROP_EXCLUDED_BUILDS_CAPTURED_RULE, RuleIds_1.DROP_BUILDS_NEEDING_SOLD_RULE, RuleIds_1.DROP_BUILDS_NEEDING_SABOTAGED_RULE, RuleIds_1.DROP_BUILDS_NEEDING_UNSUPPORTED_RULE, RuleIds_1.KEEP_REFUSED_BUILD_SHIELDS_RULE), new RuleSet_1.default(RuleSets_1.CAPTURED_CITY_BUILD, { supersedes: [RuleIds_5.KEEP_CAPTURED_BUILD_RULE] }, RuleIds_1.CLEAR_CAPTURED_BUILD_RULE), new RuleSet_1.default(RuleSets_1.COASTAL_WONDERS, ...Object.values(RuleIds_1.COASTAL_WONDER_RULES)), new RuleSet_1.default(RuleSets_1.BARBARIAN_LEADER_RANSOM, { supersedes: [RuleIds_2.RANSOM_RULE] }, RuleIds_1.RANSOM_RULE), new RuleSet_1.default(RuleSets_1.TALKS_BEFORE_AN_EMPTY_CITY, RuleIds_1.TALKS_BEFORE_AN_EMPTY_CITY_RULE), 
     // And these six (Dom, 2026-12-28), most of them rules the packages ask for and have none of, so nothing to
-    //  supersede.
-    new RuleSet_1.default(RuleSets_1.COMPUTER_PLAYERS_PAY_UPKEEP, RuleIds_1.EVERYONE_PAYS_UPKEEP_RULE), new RuleSet_1.default(RuleSets_1.POLLUTION_IN_EVERY_CITY, RuleIds_1.EVERYONE_POLLUTES_RULE), new RuleSet_1.default(RuleSets_1.CIVIL_WAR_BY_CAPTOR, {
+    //  supersede. Upkeep is off to start with (Dom, 2026-12-29): paying it left the computer players too poor to
+    //  build a spaceship before the game ends (civ-clone/web-renderer#1133).
+    new RuleSet_1.default(RuleSets_1.COMPUTER_PLAYERS_PAY_UPKEEP, { enabled: false }, RuleIds_1.EVERYONE_PAYS_UPKEEP_RULE), new RuleSet_1.default(RuleSets_1.POLLUTION_IN_EVERY_CITY, RuleIds_1.EVERYONE_POLLUTES_RULE), new RuleSet_1.default(RuleSets_1.CIVIL_WAR_BY_CAPTOR, {
         supersedes: [
             RuleIds_10.CIVIL_WAR_COMPUTER_RULE,
             RuleIds_10.CIVIL_WAR_WEAKER_RULE,

@@ -9,6 +9,7 @@ const Wonders = require("@civ-clone/civ2-wonder/Wonders");
 const AIClient_1 = require("@civ-clone/core-ai-client/AIClient");
 const AdvanceRegistry_1 = require("@civ-clone/core-science/AdvanceRegistry");
 const City_1 = require("@civ-clone/core-city/City");
+const Civilization_1 = require("@civ-clone/core-civilization/Civilization");
 const Client_1 = require("@civ-clone/core-client/Client");
 const FillGenerator_1 = require("@civ-clone/simple-world-generator/tests/lib/FillGenerator");
 const Gold_1 = require("@civ-clone/base-city-yield-gold/Gold");
@@ -80,6 +81,8 @@ const setUp = async (set, on = true) => {
         world,
         player: (person = true) => {
             const player = new Player_1.default(game.rules);
+            // civ2-city's trade goods ask whose a founded city is.
+            player.setCivilization(new Civilization_1.default());
             game.players.register(player);
             game.playerWorlds.register(new PlayerWorld_1.default(player, world));
             game.playerGovernments.register(new PlayerGovernment_1.default(player, undefined, game.rules));

@@ -242,8 +242,13 @@ export const register = (game: Game): void => {
       ),
       new RuleSet(TALKS_BEFORE_AN_EMPTY_CITY, TALKS_BEFORE_AN_EMPTY_CITY_RULE),
       // And these six (Dom, 2026-12-28), most of them rules the packages ask for and have none of, so nothing to
-      //  supersede.
-      new RuleSet(COMPUTER_PLAYERS_PAY_UPKEEP, EVERYONE_PAYS_UPKEEP_RULE),
+      //  supersede. Upkeep is off to start with (Dom, 2026-12-29): paying it left the computer players too poor to
+      //  build a spaceship before the game ends (civ-clone/web-renderer#1133).
+      new RuleSet(
+        COMPUTER_PLAYERS_PAY_UPKEEP,
+        { enabled: false },
+        EVERYONE_PAYS_UPKEEP_RULE
+      ),
       new RuleSet(POLLUTION_IN_EVERY_CITY, EVERYONE_POLLUTES_RULE),
       new RuleSet(
         CIVIL_WAR_BY_CAPTOR,
