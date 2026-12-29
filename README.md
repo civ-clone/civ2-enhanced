@@ -48,8 +48,8 @@ the original reviews its relations only with the human.
   `civ2-enhanced:unit/meets/owner-of-empty-city` (`Meets`) has any unit next to another player's city with no units in
   it, a ship or an aircraft too, meet the city's owner, so the two may talk before the city can be taken. Only when a
   person plays one of the two, never the barbarians, and not while a ceasefire, peace or an alliance holds. How often
-  they may talk is still `civ2-diplomacy`'s to say. A rule added, so it supersedes nothing. The original has a land unit
-  meet the owner of an empty city only when the two have never been in contact; `civ2-diplomacy` has only units meet.
+  they may talk is still `civ2-diplomacy`'s to say. A rule added, so it supersedes nothing. `civ2-diplomacy`,
+  as the original, has a land unit meet the owner of an empty city only when the two aren't in contact.
 
 ## Fixed research costs
 
@@ -125,8 +125,8 @@ All on to start with, as civ1-enhanced's of the same names are.
   (`civ2-enhanced:city/production-changed/keep-refused-build-shields`). A build refused for any other
   reason is left alone. Supersedes nothing.
   - `civ2-enhanced:research/complete/drop-obsolete-builds`: what its player's discovery makes obsolete, by the
-    `obsoletedBy` entries that name the advance or `civ2-unit`'s `outclassed-*` rules. The original completes such a unit
-    as the one that replaced it; `civ2-unit` completes it as it is.
+    `obsoletedBy` entries that name the advance or `civ2-unit`'s `outclassed-*` rules. `civ2-unit`, as the
+    original, has the city build the one that replaced such a unit instead.
   - `civ2-enhanced:city/building-complete/drop-excluded-builds` and `civ2-enhanced:city/captured/drop-excluded-builds`:
     what a Wonder its player has just built or captured stands in for (a Granary with the Pyramids), by the `excludedBy`
     entries and `civ2-city-improvement`'s `wonderExclusions`. The original completes it for nothing.
@@ -136,8 +136,9 @@ All on to start with, as civ1-enhanced's of the same names are.
     without its Marketplace), by the `requires` entries that name it.
 - `civ2-enhanced:captured-city-build` (`CAPTURED_CITY_BUILD`): `civ2-enhanced:city/captured/clear-build` clears what a
   captured city was building, whoever takes it, and its new owner chooses; the barbarians, whose cities build
-  only units, then start on one. Supersedes `civ2-city:city/captured/keep-build`, in whose place it runs. The original
-  has a computer player choose again too, and leaves a person with an item they can build.
+  only units, then start on one. Supersedes `civ2-city:city/captured/keep-build`, in whose place it runs. `civ2-city`,
+  as the original, has a computer player choose again too, and leaves a person with an item they can build, or else the
+  last defensive unit they can.
 - `civ2-enhanced:coastal-wonders` (`COASTAL_WONDERS`): `civ2-enhanced:city/build/coastal/<Wonder>` has only a coastal
   city, as a Harbour needs, build the Colossus, the Lighthouse, Magellan's Expedition or Darwin's Voyage. Each has an
   entry in the game's `requirements` (`Requirements.ts`) for the Civilopedia. Supersedes nothing: the original asks a
@@ -171,8 +172,8 @@ player differently from a person.
   left.
 - `civ2-enhanced:contact-by-any-unit` (`CONTACT_BY_ANY_UNIT`): `civ2-enhanced:unit/makes-contact/any` (`MakesContact`)
   has any unit make first contact with the owners of the units and cities beside it, an empty city's too. Supersedes
-  nothing: `civ2-diplomacy` asks it besides its own meetings, which are of units only, and between two computer players
-  of land units on land.
+  nothing: `civ2-diplomacy` asks it besides its own meetings, which are of land units with units beside them (a person's
+  units anywhere) and with the owners of empty cities.
 
 ## Espionage
 
