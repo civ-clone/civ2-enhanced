@@ -172,8 +172,8 @@ player differently from a person.
   left.
 - `civ2-enhanced:contact-by-any-unit` (`CONTACT_BY_ANY_UNIT`): `civ2-enhanced:unit/makes-contact/any` (`MakesContact`)
   has any unit make first contact with the owners of the units and cities beside it, an empty city's too. Supersedes
-  nothing: `civ2-diplomacy` asks it besides its own meetings, which are of land units with units beside them (a person's
-  units anywhere) and with the owners of empty cities.
+  nothing: `civ2-diplomacy` asks it besides its own meetings, which are with the units beside a unit (between two computer
+  players, land units on land only) and with the owner of an empty city beside a land unit.
 
 ## Espionage
 
